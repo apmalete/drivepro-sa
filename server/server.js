@@ -1,3 +1,8 @@
+﻿import {
+  getDeclarationStatus,
+  signStudentDeclaration,
+  downloadStudentDeclaration,
+} from "./controllers/declarationController.js";
 
 import "dotenv/config";
 
@@ -184,12 +189,12 @@ app.use(
 
 // =====================================================
 // WHATSAPP WEBHOOK
-// IMPORTANT: Must be before express.json()
+// IMPORTANT: Must be before express.json({ limit: "10mb" })
 // =====================================================
 
 app.use("/webhooks/whatsapp", whatsappWebhook);
 
-app.use(express.json());
+app.use(express.json({ limit: "10mb" }));
 
 // Serve uploaded files from the selected storage directory.
 // Public URLs remain /uploads/...
@@ -443,6 +448,9 @@ app.get("/lessons/student/:studentName", authenticateUser, getStudentLessons);
 app.post("/lessons", authenticateUser, addLesson);
 app.put("/lessons/:id", authenticateUser, updateLesson);
 app.delete("/lessons/:id", authenticateUser, deleteLesson);
+app.get("/students/:studentId/declaration", authenticateUser, getDeclarationStatus);
+app.post("/students/:studentId/declaration/sign", authenticateUser, signStudentDeclaration);
+app.get("/students/:studentId/declaration/pdf", authenticateUser, downloadStudentDeclaration);
 
 // =====================================================
 // PUBLIC LESSON BOOKING
@@ -822,3 +830,6 @@ app.listen(PORT, () => {
   console.log("Production storage: " + (process.env.NODE_ENV === "production"));
   startWhatsAppReminderScheduler();
 });
+
+
+

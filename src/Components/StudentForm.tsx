@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import {
   Dialog,
@@ -26,6 +27,7 @@ const emptyStudent: Student = {
   studentNo: "",
   fullname: "",
   idNumber: "",
+  dateOfBirth: "",
   gender: "Male",
   phone: "",
   email: "",
@@ -50,8 +52,7 @@ const emptyStudent: Student = {
 
 const getLoggedInUser = () => {
   try {
-    const userData =
-      localStorage.getItem("user");
+    const userData = localStorage.getItem("user");
 
     if (!userData) {
       return null;
@@ -59,11 +60,7 @@ const getLoggedInUser = () => {
 
     return JSON.parse(userData);
   } catch (error) {
-    console.error(
-      "ERROR READING LOGGED-IN USER:",
-      error
-    );
-
+    console.error("ERROR READING LOGGED-IN USER:", error);
     return null;
   }
 };
@@ -73,16 +70,10 @@ const getLoggedInUser = () => {
 // =====================================================
 
 const getSchoolId = (): number => {
-  const user =
-    getLoggedInUser();
+  const user = getLoggedInUser();
+  const schoolId = Number(user?.school_id);
 
-  const schoolId =
-    Number(user?.school_id);
-
-  if (
-    Number.isInteger(schoolId) &&
-    schoolId > 0
-  ) {
+  if (Number.isInteger(schoolId) && schoolId > 0) {
     return schoolId;
   }
 
@@ -99,13 +90,9 @@ export default function StudentForm({
   onClose,
   onSave,
 }: Props) {
-  const [form, setForm] =
-    useState<Student>(
-      emptyStudent
-    );
+  const [form, setForm] = useState<Student>(emptyStudent);
 
-  const [uploading, setUploading] =
-    useState(false);
+  const [uploading, setUploading] = useState(false);
 
   // ===================================================
   // LOAD STUDENT
@@ -115,17 +102,13 @@ export default function StudentForm({
     if (student) {
       setForm({
         ...student,
-        school_id:
-          Number(
-            student.school_id ||
-            getSchoolId()
-          ),
+        dateOfBirth: student.dateOfBirth || "",
+        school_id: Number(student.school_id || getSchoolId()),
       });
     } else {
       setForm({
         ...emptyStudent,
-        school_id:
-          getSchoolId(),
+        school_id: getSchoolId(),
       });
     }
   }, [student, open]);
@@ -137,14 +120,10 @@ export default function StudentForm({
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement>
   ) => {
-    const {
-      name,
-      value,
-    } = e.target;
+    const { name, value } = e.target;
 
     setForm((prev) => ({
       ...prev,
-
       [name]:
         name === "courseFee" ||
         name === "amountPaid" ||
@@ -161,53 +140,35 @@ export default function StudentForm({
   const handlePhotoUpload = async (
     e: React.ChangeEvent<HTMLInputElement>
   ) => {
-    if (
-      !e.target.files?.length
-    ) {
+    if (!e.target.files?.length) {
       return;
     }
 
-    const file =
-      e.target.files[0];
+    const file = e.target.files[0];
+    const formData = new FormData();
 
-    const formData =
-      new FormData();
-
-    formData.append(
-      "photo",
-      file
-    );
+    formData.append("photo", file);
 
     try {
       setUploading(true);
 
-      const response =
-        await api.post(
-          "/upload/student-photo",
-          formData,
-          {
-            headers: {
-              "Content-Type":
-                "multipart/form-data",
-            },
-          }
-        );
+      const response = await api.post(
+        "/upload/student-photo",
+        formData,
+        {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        }
+      );
 
       setForm((prev) => ({
         ...prev,
-
-        photo:
-          response.data.path,
+        photo: response.data.path,
       }));
     } catch (error) {
-      console.error(
-        "PHOTO UPLOAD ERROR:",
-        error
-      );
-
-      alert(
-        "Photo upload failed."
-      );
+      console.error("PHOTO UPLOAD ERROR:", error);
+      alert("Photo upload failed.");
     } finally {
       setUploading(false);
     }
@@ -218,85 +179,42 @@ export default function StudentForm({
   // ===================================================
 
   const handleSave = () => {
-    const schoolId =
-      getSchoolId();
-
-    // ===============================================
-    // CHECK SCHOOL
-    // ===============================================
+    const schoolId = getSchoolId();
 
     if (!schoolId) {
       alert(
         "School information was not found. Please log out and log in again."
       );
-
       return;
     }
 
-    // ===============================================
-    // CHECK REQUIRED INFORMATION
-    // ===============================================
-
-    if (
-      !form.fullname.trim()
-    ) {
-      alert(
-        "Please enter the student's full name."
-      );
-
+    if (!form.fullname.trim()) {
+      alert("Please enter the student's full name.");
       return;
     }
 
-    if (
-      !form.studentNo.trim()
-    ) {
-      alert(
-        "Please enter the student number."
-      );
-
+    if (!form.studentNo.trim()) {
+      alert("Please enter the student number.");
       return;
     }
-
-    // ===============================================
-    // CREATE FINAL STUDENT
-    // ===============================================
 
     const studentToSave: Student = {
       ...form,
-
-      school_id:
-        schoolId,
+      dateOfBirth: form.dateOfBirth || "",
+      school_id: schoolId,
     };
 
-    console.log(
-      "SAVING STUDENT:",
-      {
-        fullname:
-          studentToSave.fullname,
+    console.log("SAVING STUDENT:", {
+      fullname: studentToSave.fullname,
+      studentNo: studentToSave.studentNo,
+      dateOfBirth: studentToSave.dateOfBirth,
+      school_id: studentToSave.school_id,
+      learnerCode: studentToSave.learnerCode,
+      learnerStatus: studentToSave.learnerStatus,
+      licenceStatus: studentToSave.licenceStatus,
+    });
 
-        studentNo:
-          studentToSave.studentNo,
-
-        school_id:
-          studentToSave.school_id,
-
-        learnerCode:
-          studentToSave.learnerCode,
-
-        learnerStatus:
-          studentToSave.learnerStatus,
-
-        licenceStatus:
-          studentToSave.licenceStatus,
-      }
-    );
-    // ===============================================
-    // SEND TO PARENT
-    // ===============================================
-
-    onSave(
-      studentToSave
-    );
+    onSave(studentToSave);
   };
 
   // ===================================================
@@ -311,21 +229,12 @@ export default function StudentForm({
       fullWidth
     >
       <DialogTitle>
-        {student
-          ? "Edit Student"
-          : "Add Student"}
+        {student ? "Edit Student" : "Add Student"}
       </DialogTitle>
 
       <DialogContent>
-        <Grid
-          container
-          spacing={2}
-          sx={{ mt: 1 }}
-        >
-
-          {/* =========================================
-              PHOTO
-          ========================================== */}
+        <Grid container spacing={2} sx={{ mt: 1 }}>
+          {/* PHOTO */}
 
           <Grid
             size={{
@@ -333,10 +242,7 @@ export default function StudentForm({
               md: 3,
             }}
           >
-            <Stack
-              spacing={2}
-              alignItems="center"
-            >
+            <Stack spacing={2} alignItems="center">
               <Avatar
                 src={
                   form.photo
@@ -354,25 +260,19 @@ export default function StudentForm({
                 component="label"
                 disabled={uploading}
               >
-                {uploading
-                  ? "Uploading..."
-                  : "Choose Photo"}
+                {uploading ? "Uploading..." : "Choose Photo"}
 
                 <input
                   hidden
                   type="file"
                   accept="image/*"
-                  onChange={
-                    handlePhotoUpload
-                  }
+                  onChange={handlePhotoUpload}
                 />
               </Button>
             </Stack>
           </Grid>
 
-          {/* =========================================
-              STUDENT INFORMATION
-          ========================================== */}
+          {/* STUDENT INFORMATION */}
 
           <Grid
             size={{
@@ -380,11 +280,7 @@ export default function StudentForm({
               md: 9,
             }}
           >
-            <Grid
-              container
-              spacing={2}
-            >
-
+            <Grid container spacing={2}>
               <Grid
                 size={{
                   xs: 12,
@@ -395,12 +291,8 @@ export default function StudentForm({
                   fullWidth
                   label="Student Number"
                   name="studentNo"
-                  value={
-                    form.studentNo
-                  }
-                  onChange={
-                    handleChange
-                  }
+                  value={form.studentNo}
+                  onChange={handleChange}
                 />
               </Grid>
 
@@ -414,12 +306,8 @@ export default function StudentForm({
                   fullWidth
                   label="Full Name"
                   name="fullname"
-                  value={
-                    form.fullname
-                  }
-                  onChange={
-                    handleChange
-                  }
+                  value={form.fullname}
+                  onChange={handleChange}
                 />
               </Grid>
 
@@ -433,12 +321,29 @@ export default function StudentForm({
                   fullWidth
                   label="ID Number"
                   name="idNumber"
-                  value={
-                    form.idNumber
-                  }
-                  onChange={
-                    handleChange
-                  }
+                  value={form.idNumber}
+                  onChange={handleChange}
+                />
+              </Grid>
+
+              {/* NEW DATE OF BIRTH FIELD */}
+
+              <Grid
+                size={{
+                  xs: 12,
+                  md: 6,
+                }}
+              >
+                <TextField
+                  fullWidth
+                  label="Date of Birth"
+                  name="dateOfBirth"
+                  type="date"
+                  value={form.dateOfBirth || ""}
+                  onChange={handleChange}
+                  InputLabelProps={{
+                    shrink: true,
+                  }}
                 />
               </Grid>
 
@@ -453,20 +358,11 @@ export default function StudentForm({
                   fullWidth
                   label="Gender"
                   name="gender"
-                  value={
-                    form.gender
-                  }
-                  onChange={
-                    handleChange
-                  }
+                  value={form.gender}
+                  onChange={handleChange}
                 >
-                  <MenuItem value="Male">
-                    Male
-                  </MenuItem>
-
-                  <MenuItem value="Female">
-                    Female
-                  </MenuItem>
+                  <MenuItem value="Male">Male</MenuItem>
+                  <MenuItem value="Female">Female</MenuItem>
                 </TextField>
               </Grid>
 
@@ -480,12 +376,8 @@ export default function StudentForm({
                   fullWidth
                   label="Phone"
                   name="phone"
-                  value={
-                    form.phone
-                  }
-                  onChange={
-                    handleChange
-                  }
+                  value={form.phone}
+                  onChange={handleChange}
                 />
               </Grid>
 
@@ -499,12 +391,8 @@ export default function StudentForm({
                   fullWidth
                   label="Email"
                   name="email"
-                  value={
-                    form.email
-                  }
-                  onChange={
-                    handleChange
-                  }
+                  value={form.email}
+                  onChange={handleChange}
                 />
               </Grid>
 
@@ -513,12 +401,8 @@ export default function StudentForm({
                   fullWidth
                   label="Address"
                   name="address"
-                  value={
-                    form.address
-                  }
-                  onChange={
-                    handleChange
-                  }
+                  value={form.address}
+                  onChange={handleChange}
                 />
               </Grid>
 
@@ -532,14 +416,11 @@ export default function StudentForm({
                   fullWidth
                   label="Learner Number"
                   name="learnerNumber"
-                  value={
-                    form.learnerNumber
-                  }
-                  onChange={
-                    handleChange
-                  }
+                  value={form.learnerNumber}
+                  onChange={handleChange}
                 />
               </Grid>
+
               <Grid
                 size={{
                   xs: 12,
@@ -551,31 +432,15 @@ export default function StudentForm({
                   fullWidth
                   label="Learner Code"
                   name="learnerCode"
-                  value={
-                    form.learnerCode
-                  }
-                  onChange={
-                    handleChange
-                  }
+                  value={form.learnerCode}
+                  onChange={handleChange}
                 >
-                  <MenuItem value="">
-                    Select Learner Code
-                  </MenuItem>
-
-                  <MenuItem value="Code 8">
-                    Code 8
-                  </MenuItem>
-
-                  <MenuItem value="Code 10">
-                    Code 10
-                  </MenuItem>
-
-                  <MenuItem value="EC">
-                    EC
-                  </MenuItem>
+                  <MenuItem value="">Select Learner Code</MenuItem>
+                  <MenuItem value="Code 8">Code 8</MenuItem>
+                  <MenuItem value="Code 10">Code 10</MenuItem>
+                  <MenuItem value="EC">EC</MenuItem>
                 </TextField>
               </Grid>
-
 
               <Grid
                 size={{
@@ -588,31 +453,17 @@ export default function StudentForm({
                   fullWidth
                   label="Learner Status"
                   name="learnerStatus"
-                  value={
-                    form.learnerStatus
-                  }
-                  onChange={
-                    handleChange
-                  }
+                  value={form.learnerStatus}
+                  onChange={handleChange}
                 >
                   <MenuItem value="Not Applicable">
                     Not Applicable
                   </MenuItem>
-
-                  <MenuItem value="Active">
-                    Active
-                  </MenuItem>
-
-                  <MenuItem value="Complete">
-                    Complete
-                  </MenuItem>
-
-                  <MenuItem value="Inactive">
-                    Inactive
-                  </MenuItem>
+                  <MenuItem value="Active">Active</MenuItem>
+                  <MenuItem value="Complete">Complete</MenuItem>
+                  <MenuItem value="Inactive">Inactive</MenuItem>
                 </TextField>
               </Grid>
-
 
               <Grid
                 size={{
@@ -625,28 +476,13 @@ export default function StudentForm({
                   fullWidth
                   label="Licence Code"
                   name="licenceCode"
-                  value={
-                    form.licenceCode
-                  }
-                  onChange={
-                    handleChange
-                  }
+                  value={form.licenceCode}
+                  onChange={handleChange}
                 >
-                  <MenuItem value="Code B">
-                    Code B
-                  </MenuItem>
-
-                  <MenuItem value="Code C1">
-                    Code C1
-                  </MenuItem>
-
-                  <MenuItem value="Code EC1">
-                    Code EC1
-                  </MenuItem>
-
-                  <MenuItem value="Code EC">
-                    Code EC
-                  </MenuItem>
+                  <MenuItem value="Code B">Code B</MenuItem>
+                  <MenuItem value="Code C1">Code C1</MenuItem>
+                  <MenuItem value="Code EC1">Code EC1</MenuItem>
+                  <MenuItem value="Code EC">Code EC</MenuItem>
                 </TextField>
               </Grid>
 
@@ -661,28 +497,15 @@ export default function StudentForm({
                   fullWidth
                   label="Licence Status"
                   name="licenceStatus"
-                  value={
-                    form.licenceStatus
-                  }
-                  onChange={
-                    handleChange
-                  }
+                  value={form.licenceStatus}
+                  onChange={handleChange}
                 >
                   <MenuItem value="Not Applicable">
                     Not Applicable
                   </MenuItem>
-
-                  <MenuItem value="Active">
-                    Active
-                  </MenuItem>
-
-                  <MenuItem value="Complete">
-                    Complete
-                  </MenuItem>
-
-                  <MenuItem value="Inactive">
-                    Inactive
-                  </MenuItem>
+                  <MenuItem value="Active">Active</MenuItem>
+                  <MenuItem value="Complete">Complete</MenuItem>
+                  <MenuItem value="Inactive">Inactive</MenuItem>
                 </TextField>
               </Grid>
 
@@ -696,12 +519,8 @@ export default function StudentForm({
                   fullWidth
                   label="Instructor"
                   name="instructor"
-                  value={
-                    form.instructor
-                  }
-                  onChange={
-                    handleChange
-                  }
+                  value={form.instructor}
+                  onChange={handleChange}
                 />
               </Grid>
 
@@ -715,12 +534,8 @@ export default function StudentForm({
                   fullWidth
                   label="Vehicle"
                   name="vehicle"
-                  value={
-                    form.vehicle
-                  }
-                  onChange={
-                    handleChange
-                  }
+                  value={form.vehicle}
+                  onChange={handleChange}
                 />
               </Grid>
 
@@ -735,12 +550,8 @@ export default function StudentForm({
                   type="number"
                   label="Course Fee"
                   name="courseFee"
-                  value={
-                    form.courseFee
-                  }
-                  onChange={
-                    handleChange
-                  }
+                  value={form.courseFee}
+                  onChange={handleChange}
                 />
               </Grid>
 
@@ -755,12 +566,8 @@ export default function StudentForm({
                   type="number"
                   label="Amount Paid"
                   name="amountPaid"
-                  value={
-                    form.amountPaid
-                  }
-                  onChange={
-                    handleChange
-                  }
+                  value={form.amountPaid}
+                  onChange={handleChange}
                 />
               </Grid>
 
@@ -775,68 +582,39 @@ export default function StudentForm({
                   type="number"
                   label="Balance"
                   name="balance"
-                  value={
-                    form.balance
-                  }
-                  onChange={
-                    handleChange
-                  }
+                  value={form.balance}
+                  onChange={handleChange}
                 />
               </Grid>
 
-              <Grid
-                size={{
-                  xs: 12,
-                }}
-              >
+              <Grid size={12}>
                 <TextField
                   select
                   fullWidth
                   label="Status"
                   name="status"
-                  value={
-                    form.status
-                  }
-                  onChange={
-                    handleChange
-                  }
+                  value={form.status}
+                  onChange={handleChange}
                 >
-                  <MenuItem value="Active">
-                    Active
-                  </MenuItem>
-
-                  <MenuItem value="Completed">
-                    Completed
-                  </MenuItem>
-
-                  <MenuItem value="Inactive">
-                    Inactive
-                  </MenuItem>
+                  <MenuItem value="Active">Active</MenuItem>
+                  <MenuItem value="Completed">Completed</MenuItem>
+                  <MenuItem value="Inactive">Inactive</MenuItem>
                 </TextField>
               </Grid>
-
             </Grid>
           </Grid>
-
         </Grid>
       </DialogContent>
 
       <DialogActions>
-        <Button
-          onClick={onClose}
-          color="inherit"
-        >
+        <Button onClick={onClose} color="inherit">
           Cancel
         </Button>
 
         <Button
           variant="contained"
-          onClick={
-            handleSave
-          }
-          disabled={
-            uploading
-          }
+          onClick={handleSave}
+          disabled={uploading}
         >
           Save Student
         </Button>
@@ -844,7 +622,3 @@ export default function StudentForm({
     </Dialog>
   );
 }
-
-
-
-

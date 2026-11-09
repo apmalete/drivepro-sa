@@ -15,6 +15,7 @@ import {
 import Header from "../Components/Header";
 import api from "../services/api";
 import { getLessons, type Lesson } from "../services/lessonService";
+import StudentDeclaration from "../Components/StudentDeclaration";
 
 // =====================================================
 // STUDENT PROFILE
@@ -653,6 +654,17 @@ export default function StudentDashboard() {
         {/* PROFILE AND NEXT LESSON */}
 
         <Grid container spacing={3}>
+{/* STUDENT DECLARATION */}
+
+{student?.id && (
+  <Grid size={{ xs: 12 }}>
+    <StudentDeclaration
+      studentId={Number(student.id)}
+      studentName={student.fullname || "Student"}
+      idNumber={student.idNumber}
+    />
+  </Grid>
+)}
           {/* PROFILE */}
 
           <Grid size={{ xs: 12, md: 5 }}>

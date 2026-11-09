@@ -1,55 +1,27 @@
+
 import db from "../database/database.js";
 
 // =====================================================
 // GET SCHOOL ID
 // =====================================================
-//
-// SYSTEM ADMINISTRATOR:
-// Can request students from a selected school using:
-//
-//     /students?school_id=5
-//
-// NORMAL USERS:
-// Always use the school contained in their JWT.
-//
-// =====================================================
 
 const getSchoolId = (req) => {
-
-  const role = String(
-    req.user?.role || ""
-  )
+  const role = String(req.user?.role || "")
     .trim()
     .toLowerCase();
 
-  // ===================================================
-  // SYSTEM ADMINISTRATOR
-  // ===================================================
-
-  if (
-    role === "system administrator"
-  ) {
-
-    const requestedSchoolId =
-      Number(req.query?.school_id);
+  if (role === "system administrator") {
+    const requestedSchoolId = Number(req.query?.school_id);
 
     if (
-      Number.isInteger(
-        requestedSchoolId
-      ) &&
+      Number.isInteger(requestedSchoolId) &&
       requestedSchoolId > 0
     ) {
-
       return requestedSchoolId;
     }
   }
 
-  // ===================================================
-  // NORMAL USER
-  // ===================================================
-
-  const schoolId =
-    Number(req.user?.school_id);
+  const schoolId = Number(req.user?.school_id);
 
   if (!schoolId) {
     return null;
@@ -58,27 +30,21 @@ const getSchoolId = (req) => {
   return schoolId;
 };
 
-
 // =====================================================
 // GET USER ROLE
 // =====================================================
 
 const getRole = (req) => {
-
-  return String(
-    req.user?.role || ""
-  )
+  return String(req.user?.role || "")
     .trim()
     .toLowerCase();
 };
-
 
 // =====================================================
 // GET USER NAME
 // =====================================================
 
 const getUserName = (req) => {
-
   return String(
     req.user?.fullname ||
     req.user?.username ||
@@ -86,16 +52,12 @@ const getUserName = (req) => {
   ).trim();
 };
 
-
 // =====================================================
 // GET USER ID
 // =====================================================
 
 const getUserId = (req) => {
-
-  const userId = Number(
-    req.user?.id
-  );
+  const userId = Number(req.user?.id);
 
   if (!userId) {
     return null;
@@ -104,13 +66,11 @@ const getUserId = (req) => {
   return userId;
 };
 
-
 // =====================================================
 // CHECK ADMINISTRATOR
 // =====================================================
 
 const isAdministrator = (req) => {
-
   const role = getRole(req);
 
   return (
@@ -120,112 +80,67 @@ const isAdministrator = (req) => {
   );
 };
 
-
 // =====================================================
 // CHECK RECEPTIONIST
 // =====================================================
 
 const isReceptionist = (req) => {
-
-  return (
-    getRole(req) === "receptionist"
-  );
+  return getRole(req) === "receptionist";
 };
-
 
 // =====================================================
 // CHECK INSTRUCTOR
 // =====================================================
 
 const isInstructor = (req) => {
-
-  return (
-    getRole(req) === "instructor"
-  );
+  return getRole(req) === "instructor";
 };
-
 
 // =====================================================
 // CHECK STUDENT
 // =====================================================
 
 const isStudent = (req) => {
-
-  return (
-    getRole(req) === "student"
-  );
+  return getRole(req) === "student";
 };
-
 
 // =====================================================
 // CHECK STUDENT MANAGEMENT PERMISSION
 // =====================================================
-//
-// Administrator:
-//     Add + Edit
-//
-// Receptionist:
-//     Add + Edit
-//
-// Instructor:
-//     No
-//
-// Student:
-//     No
-//
-// =====================================================
 
 const canManageStudents = (req) => {
-
   return (
     isAdministrator(req) ||
     isReceptionist(req)
   );
 };
-
 
 // =====================================================
 // GET STUDENTS
 // =====================================================
 
 export const getStudents = (req, res) => {
-
-  const schoolId =
-    getSchoolId(req);
+  const schoolId = getSchoolId(req);
 
   if (!schoolId) {
-
     return res.status(403).json({
       success: false,
-      message:
-        "School information not found.",
+      message: "School information not found.",
     });
   }
 
-  const role =
-    getRole(req);
-
-  const userName =
-    getUserName(req);
-
-  const userId =
-    getUserId(req);
-
+  const role = getRole(req);
+  const userName = getUserName(req);
+  const userId = getUserId(req);
 
   // ===================================================
   // ADMINISTRATOR + RECEPTIONIST
-  // ===================================================
-  //
-  // They can see all students belonging to
-  // their school.
-  //
   // ===================================================
 
   if (
     isAdministrator(req) ||
     isReceptionist(req)
   ) {
-
     console.log(
       "GET STUDENTS:",
       "Role:",
@@ -241,13 +156,9 @@ export const getStudents = (req, res) => {
       WHERE school_id = ?
       ORDER BY id DESC
       `,
-      [
-        schoolId,
-      ],
+      [schoolId],
       (err, rows) => {
-
         if (err) {
-
           console.error(
             "GET STUDENTS ERROR:",
             err.message
@@ -259,25 +170,16 @@ export const getStudents = (req, res) => {
           });
         }
 
-        return res.json(
-          rows || []
-        );
+        return res.json(rows || []);
       }
     );
   }
 
-
   // ===================================================
   // INSTRUCTOR
   // ===================================================
-  //
-  // Instructor can only see students assigned
-  // to that instructor.
-  //
-  // ===================================================
 
   if (isInstructor(req)) {
-
     return db.all(
       `
       SELECT *
@@ -292,9 +194,7 @@ export const getStudents = (req, res) => {
         userName,
       ],
       (err, rows) => {
-
         if (err) {
-
           console.error(
             "GET INSTRUCTOR STUDENTS ERROR:",
             err.message
@@ -306,30 +206,16 @@ export const getStudents = (req, res) => {
           });
         }
 
-        return res.json(
-          rows || []
-        );
+        return res.json(rows || []);
       }
     );
   }
 
-
   // ===================================================
   // STUDENT
   // ===================================================
-  //
-  // STUDENT LOOKUP ORDER:
-  //
-  // 1. user_id
-  // 2. studentNo
-  // 3. learnerNumber
-  // 4. learnerCode
-  // 5. fullname
-  //
-  // ===================================================
 
   if (isStudent(req)) {
-
     return db.all(
       `
       SELECT *
@@ -379,7 +265,6 @@ export const getStudents = (req, res) => {
         )
 
       ORDER BY
-
         CASE
 
           WHEN user_id = ?
@@ -414,45 +299,20 @@ export const getStudents = (req, res) => {
         END
       `,
       [
-
-        // School
         schoolId,
-
-        // User ID
         userId,
-
-        // Student number
         req.user?.username,
-
-        // Learner number
         req.user?.username,
-
-        // Learner code
         req.user?.username,
-
-        // Full name
         req.user?.fullname,
-
-        // ORDER BY user ID
         userId,
-
-        // ORDER BY student number
         req.user?.username,
-
-        // ORDER BY learner number
         req.user?.username,
-
-        // ORDER BY learner code
         req.user?.username,
-
-        // ORDER BY fullname
         req.user?.fullname,
-
       ],
       (err, rows) => {
-
         if (err) {
-
           console.error(
             "GET STUDENT PROFILE ERROR:",
             err.message
@@ -464,24 +324,20 @@ export const getStudents = (req, res) => {
           });
         }
 
-
-        // =================================================
+        // =============================================
         // AUTOMATICALLY LINK STUDENT TO USER
-        // =================================================
+        // =============================================
 
         if (
           rows &&
           rows.length > 0 &&
           userId
         ) {
-
-          const student =
-            rows[0];
+          const student = rows[0];
 
           if (
             Number(student.user_id) !== userId
           ) {
-
             db.run(
               `
               UPDATE students
@@ -500,29 +356,22 @@ export const getStudents = (req, res) => {
                 userId,
               ],
               (linkErr) => {
-
                 if (linkErr) {
-
                   console.error(
                     "STUDENT USER LINK ERROR:",
                     linkErr.message
                   );
 
-                  return res.json(
-                    rows || []
-                  );
+                  return res.json(rows || []);
                 }
 
-                student.user_id =
-                  userId;
+                student.user_id = userId;
 
                 console.log(
                   `Student ${student.id} linked to user ${userId}`
                 );
 
-                return res.json(
-                  rows || []
-                );
+                return res.json(rows || []);
               }
             );
 
@@ -530,13 +379,10 @@ export const getStudents = (req, res) => {
           }
         }
 
-        return res.json(
-          rows || []
-        );
+        return res.json(rows || []);
       }
     );
   }
-
 
   // ===================================================
   // UNKNOWN / UNSUPPORTED ROLE
@@ -544,44 +390,25 @@ export const getStudents = (req, res) => {
 
   return res.status(403).json({
     success: false,
-    message:
-      "You do not have permission to view students.",
+    message: "You do not have permission to view students.",
   });
 };
-
 
 // =====================================================
 // ADD STUDENT
 // =====================================================
-//
-// ADMINISTRATOR  -> ALLOWED
-// RECEPTIONIST   -> ALLOWED
-// INSTRUCTOR     -> NOT ALLOWED
-// STUDENT        -> NOT ALLOWED
-//
-// =====================================================
 
 export const addStudent = (req, res) => {
-
-  const schoolId =
-    getSchoolId(req);
+  const schoolId = getSchoolId(req);
 
   if (!schoolId) {
-
     return res.status(403).json({
       success: false,
-      message:
-        "School information not found.",
+      message: "School information not found.",
     });
   }
 
-
-  // ===================================================
-  // ADMINISTRATOR + RECEPTIONIST
-  // ===================================================
-
   if (!canManageStudents(req)) {
-
     return res.status(403).json({
       success: false,
       message:
@@ -589,12 +416,10 @@ export const addStudent = (req, res) => {
     });
   }
 
-
   console.log(
     "Student received:",
     req.body
   );
-
 
   // ===================================================
   // STUDENT DATA
@@ -605,6 +430,7 @@ export const addStudent = (req, res) => {
     studentNo,
     fullname,
     idNumber,
+    dateOfBirth,
     gender,
     phone,
     email,
@@ -623,43 +449,27 @@ export const addStudent = (req, res) => {
     status,
   } = req.body;
 
-
   // ===================================================
   // CLEAN DATA
   // ===================================================
 
-  const suppliedUserId =
-    user_id
-      ? Number(user_id)
-      : null;
+  const suppliedUserId = user_id
+    ? Number(user_id)
+    : null;
 
-  const cleanPhone =
-    String(phone || "").trim();
-
-  const cleanFullname =
-    String(fullname || "").trim();
-
+  const cleanPhone = String(phone || "").trim();
+  const cleanFullname = String(fullname || "").trim();
 
   // ===================================================
   // FIND EXISTING STUDENT ACCOUNT
-  //
-  // PRIORITY:
-  //
-  // 1. Explicit user_id
-  // 2. Phone number = username
-  // 3. Exact fullname
-  //
-  // Matching is restricted to the same school.
   // ===================================================
 
   const findStudentUser = (callback) => {
-
-    // -------------------------------------------------
+    // -----------------------------------------------
     // 1. EXPLICIT USER ID
-    // -------------------------------------------------
+    // -----------------------------------------------
 
     if (suppliedUserId) {
-
       return db.get(
         `
         SELECT
@@ -668,13 +478,10 @@ export const addStudent = (req, res) => {
           username,
           role,
           school_id
-
         FROM users
-
         WHERE id = ?
           AND school_id = ?
           AND LOWER(TRIM(role)) = 'student'
-
         LIMIT 1
         `,
         [
@@ -682,46 +489,25 @@ export const addStudent = (req, res) => {
           schoolId,
         ],
         (err, user) => {
-
           if (err) {
-
             console.error(
               "FIND STUDENT USER ERROR:",
               err.message
             );
 
-            return callback(
-              err,
-              null
-            );
+            return callback(err, null);
           }
 
-          if (user) {
-
-            return callback(
-              null,
-              user
-            );
-          }
-
-          return callback(
-            null,
-            null
-          );
+          return callback(null, user || null);
         }
       );
     }
 
-
-    // -------------------------------------------------
+    // -----------------------------------------------
     // 2. MATCH BY PHONE NUMBER
-    //
-    // Student accounts normally use their phone
-    // number as username.
-    // -------------------------------------------------
+    // -----------------------------------------------
 
     if (cleanPhone) {
-
       return db.get(
         `
         SELECT
@@ -730,14 +516,11 @@ export const addStudent = (req, res) => {
           username,
           role,
           school_id
-
         FROM users
-
         WHERE school_id = ?
           AND LOWER(TRIM(role)) = 'student'
           AND LOWER(TRIM(username)) =
               LOWER(TRIM(?))
-
         LIMIT 1
         `,
         [
@@ -745,39 +528,25 @@ export const addStudent = (req, res) => {
           cleanPhone,
         ],
         (err, user) => {
-
           if (err) {
-
             console.error(
               "FIND STUDENT USER BY PHONE ERROR:",
               err.message
             );
 
-            return callback(
-              err,
-              null
-            );
+            return callback(err, null);
           }
 
           if (user) {
-
-            return callback(
-              null,
-              user
-            );
+            return callback(null, user);
           }
 
-
-          // -------------------------------------------
-          // 3. MATCH BY EXACT FULLNAME
-          // -------------------------------------------
+          // -----------------------------------------
+          // 3. MATCH BY EXACT FULL NAME
+          // -----------------------------------------
 
           if (!cleanFullname) {
-
-            return callback(
-              null,
-              null
-            );
+            return callback(null, null);
           }
 
           return db.get(
@@ -788,14 +557,11 @@ export const addStudent = (req, res) => {
               username,
               role,
               school_id
-
             FROM users
-
             WHERE school_id = ?
               AND LOWER(TRIM(role)) = 'student'
               AND LOWER(TRIM(fullname)) =
                   LOWER(TRIM(?))
-
             LIMIT 1
             `,
             [
@@ -803,42 +569,28 @@ export const addStudent = (req, res) => {
               cleanFullname,
             ],
             (nameErr, nameUser) => {
-
               if (nameErr) {
-
                 console.error(
                   "FIND STUDENT USER BY NAME ERROR:",
                   nameErr.message
                 );
 
-                return callback(
-                  nameErr,
-                  null
-                );
+                return callback(nameErr, null);
               }
 
-              return callback(
-                null,
-                nameUser || null
-              );
+              return callback(null, nameUser || null);
             }
           );
         }
       );
     }
 
-
-    // -------------------------------------------------
-    // NO PHONE
-    // TRY EXACT FULLNAME
-    // -------------------------------------------------
+    // -----------------------------------------------
+    // NO PHONE: TRY EXACT FULL NAME
+    // -----------------------------------------------
 
     if (!cleanFullname) {
-
-      return callback(
-        null,
-        null
-      );
+      return callback(null, null);
     }
 
     return db.get(
@@ -849,14 +601,11 @@ export const addStudent = (req, res) => {
         username,
         role,
         school_id
-
       FROM users
-
       WHERE school_id = ?
         AND LOWER(TRIM(role)) = 'student'
         AND LOWER(TRIM(fullname)) =
             LOWER(TRIM(?))
-
       LIMIT 1
       `,
       [
@@ -864,260 +613,186 @@ export const addStudent = (req, res) => {
         cleanFullname,
       ],
       (err, user) => {
-
         if (err) {
-
           console.error(
             "FIND STUDENT USER BY NAME ERROR:",
             err.message
           );
 
-          return callback(
-            err,
-            null
-          );
+          return callback(err, null);
         }
 
-        return callback(
-          null,
-          user || null
-        );
+        return callback(null, user || null);
       }
     );
   };
 
-
   // ===================================================
-  // FIND USER
-  // THEN INSERT STUDENT
+  // FIND USER THEN INSERT STUDENT
   // ===================================================
 
-  findStudentUser(
-    (findErr, matchedUser) => {
+  findStudentUser((findErr, matchedUser) => {
+    if (findErr) {
+      return res.status(500).json({
+        success: false,
+        message: findErr.message,
+      });
+    }
 
-      if (findErr) {
+    const finalUserId = matchedUser
+      ? Number(matchedUser.id)
+      : (suppliedUserId || null);
 
-        return res.status(500).json({
-          success: false,
-          message:
-            findErr.message,
-        });
-      }
-
-      const finalUserId =
-        matchedUser
-          ? Number(matchedUser.id)
-          : (
-              suppliedUserId ||
-              null
-            );
-
-
-      console.log(
-        "Student account matching result:",
-        matchedUser
-          ? {
-              userId: matchedUser.id,
-              fullname: matchedUser.fullname,
-              username: matchedUser.username,
-              schoolId: matchedUser.school_id,
-            }
-          : "No existing Student account found"
-      );
-
-
-      // =================================================
-      // INSERT STUDENT
-      // =================================================
-
-      db.run(
-        `
-        INSERT INTO students
-        (
-          user_id,
-          studentNo,
-          fullname,
-          idNumber,
-          gender,
-          phone,
-          email,
-          address,
-          learnerNumber,
-          learnerCode,
-          learnerStatus,
-          licenceCode,
-          licenceStatus,
-          instructor,
-          vehicle,
-          courseFee,
-          amountPaid,
-          balance,
-          photo,
-          status,
-          school_id
-        )
-
-        VALUES
-        (
-          ?,
-          ?,
-          ?,
-          ?,
-          ?,
-          ?,
-          ?,
-          ?,
-          ?,
-          ?,
-          ?,
-          ?,
-          ?,
-          ?,
-          ?,
-          ?,
-          ?,
-          ?,
-          ?,
-          ?,
-          ?
-        )
-        `,
-        [
-
-          // Linked Student account
-          finalUserId,
-
-          studentNo || null,
-
-          fullname,
-
-          idNumber || null,
-
-          gender || null,
-
-          phone,
-
-          email || null,
-
-          address || null,
-
-          learnerNumber || null,
-
-          learnerCode || null,
-
-          learnerStatus ||
-            "Not Applicable",
-
-          licenceCode || null,
-
-          licenceStatus ||
-            "Not Applicable",
-
-          instructor || null,
-
-          vehicle || null,
-
-          Number(courseFee) || 0,
-
-          Number(amountPaid) || 0,
-
-          Number(balance) || 0,
-
-          photo || null,
-
-          status || "Active",
-
-          schoolId,
-
-        ],
-        function (err) {
-
-          if (err) {
-
-            console.error(
-              "ADD STUDENT ERROR:",
-              err.message
-            );
-
-            return res.status(500).json({
-              success: false,
-              message:
-                err.message,
-            });
+    console.log(
+      "Student account matching result:",
+      matchedUser
+        ? {
+            userId: matchedUser.id,
+            fullname: matchedUser.fullname,
+            username: matchedUser.username,
+            schoolId: matchedUser.school_id,
           }
+        : "No existing Student account found"
+    );
 
-          console.log(
-            `Student ${this.lastID} added successfully`
+    // =================================================
+    // INSERT STUDENT
+    // =================================================
+
+    db.run(
+      `
+      INSERT INTO students
+      (
+        user_id,
+        studentNo,
+        fullname,
+        idNumber,
+        dateOfBirth,
+        gender,
+        phone,
+        email,
+        address,
+        learnerNumber,
+        learnerCode,
+        learnerStatus,
+        licenceCode,
+        licenceStatus,
+        instructor,
+        vehicle,
+        courseFee,
+        amountPaid,
+        balance,
+        photo,
+        status,
+        school_id
+      )
+      VALUES
+      (
+        ?,
+        ?,
+        ?,
+        ?,
+        ?,
+        ?,
+        ?,
+        ?,
+        ?,
+        ?,
+        ?,
+        ?,
+        ?,
+        ?,
+        ?,
+        ?,
+        ?,
+        ?,
+        ?,
+        ?,
+        ?,
+        ?
+      )
+      `,
+      [
+        finalUserId,
+        studentNo || null,
+        fullname,
+        idNumber || null,
+        dateOfBirth || null,
+        gender || null,
+        phone,
+        email || null,
+        address || null,
+        learnerNumber || null,
+        learnerCode || null,
+        learnerStatus || "Not Applicable",
+        licenceCode || null,
+        licenceStatus || "Not Applicable",
+        instructor || null,
+        vehicle || null,
+        Number(courseFee) || 0,
+        Number(amountPaid) || 0,
+        Number(balance) || 0,
+        photo || null,
+        status || "Active",
+        schoolId,
+      ],
+      function (err) {
+        if (err) {
+          console.error(
+            "ADD STUDENT ERROR:",
+            err.message
           );
 
-          if (finalUserId) {
-
-            console.log(
-              `Student ${this.lastID} linked to user ${finalUserId}`
-            );
-          }
-
-          return res.json({
-
-            success: true,
-
-            message:
-              finalUserId
-                ? "Student added and account linked successfully"
-                : "Student added successfully",
-
-            id: this.lastID,
-
-            user_id:
-              finalUserId,
-
+          return res.status(500).json({
+            success: false,
+            message: err.message,
           });
         }
-      );
-    }
-  );
-};
 
+        console.log(
+          `Student ${this.lastID} added successfully`
+        );
+
+        if (finalUserId) {
+          console.log(
+            `Student ${this.lastID} linked to user ${finalUserId}`
+          );
+        }
+
+        return res.json({
+          success: true,
+          message: finalUserId
+            ? "Student added and account linked successfully"
+            : "Student added successfully",
+          id: this.lastID,
+          user_id: finalUserId,
+        });
+      }
+    );
+  });
+};
 
 // =====================================================
 // UPDATE STUDENT
 // =====================================================
-//
-// ADMINISTRATOR  -> ALLOWED
-// RECEPTIONIST   -> ALLOWED
-// INSTRUCTOR     -> NOT ALLOWED
-// STUDENT        -> NOT ALLOWED
-//
-// =====================================================
 
 export const updateStudent = (req, res) => {
-
-  const schoolId =
-    getSchoolId(req);
+  const schoolId = getSchoolId(req);
 
   if (!schoolId) {
-
     return res.status(403).json({
       success: false,
-      message:
-        "School information not found.",
+      message: "School information not found.",
     });
   }
 
-
-  // ===================================================
-  // ADMINISTRATOR + RECEPTIONIST
-  // ===================================================
-
   if (!canManageStudents(req)) {
-
     return res.status(403).json({
       success: false,
       message:
         "Only administrators and receptionists can update students.",
     });
   }
-
 
   // ===================================================
   // STUDENT DATA
@@ -1128,6 +803,7 @@ export const updateStudent = (req, res) => {
     studentNo,
     fullname,
     idNumber,
+    dateOfBirth,
     gender,
     phone,
     email,
@@ -1146,7 +822,6 @@ export const updateStudent = (req, res) => {
     status,
   } = req.body;
 
-
   // ===================================================
   // UPDATE STUDENT
   // ===================================================
@@ -1154,12 +829,12 @@ export const updateStudent = (req, res) => {
   db.run(
     `
     UPDATE students
-
     SET
       user_id = ?,
       studentNo = ?,
       fullname = ?,
       idNumber = ?,
+      dateOfBirth = ?,
       gender = ?,
       phone = ?,
       email = ?,
@@ -1176,65 +851,36 @@ export const updateStudent = (req, res) => {
       balance = ?,
       photo = ?,
       status = ?
-
     WHERE id = ?
       AND school_id = ?
     `,
     [
-
-      user_id
-        ? Number(user_id)
-        : null,
-
+      user_id ? Number(user_id) : null,
       studentNo || null,
-
       fullname,
-
       idNumber || null,
-
+      dateOfBirth || null,
       gender || null,
-
       phone,
-
       email || null,
-
       address || null,
-
       learnerNumber || null,
-
       learnerCode || null,
-
-      learnerStatus ||
-        "Not Applicable",
-
+      learnerStatus || "Not Applicable",
       licenceCode || null,
-
-      licenceStatus ||
-        "Not Applicable",
-
+      licenceStatus || "Not Applicable",
       instructor || null,
-
       vehicle || null,
-
       Number(courseFee) || 0,
-
       Number(amountPaid) || 0,
-
       Number(balance) || 0,
-
       photo || null,
-
       status || "Active",
-
       req.params.id,
-
       schoolId,
-
     ],
     function (err) {
-
       if (err) {
-
         console.error(
           "UPDATE STUDENT ERROR:",
           err.message
@@ -1246,80 +892,50 @@ export const updateStudent = (req, res) => {
         });
       }
 
-
       if (this.changes === 0) {
-
         return res.status(404).json({
           success: false,
-          message:
-            "Student not found for this school.",
+          message: "Student not found for this school.",
         });
       }
-
 
       console.log(
         `Student ${req.params.id} updated successfully`
       );
 
-
       return res.json({
-
         success: true,
-
-        message:
-          "Student updated successfully",
-
+        message: "Student updated successfully",
       });
     }
   );
 };
 
-
 // =====================================================
 // DELETE STUDENT
 // =====================================================
-//
-// ADMINISTRATOR ONLY
-//
-// Receptionist:
-//     NOT ALLOWED
-//
-// Instructor:
-//     NOT ALLOWED
-//
-// Student:
-//     NOT ALLOWED
-//
-// =====================================================
 
 export const deleteStudent = (req, res) => {
-
-  const schoolId =
-    getSchoolId(req);
+  const schoolId = getSchoolId(req);
 
   if (!schoolId) {
-
     return res.status(403).json({
       success: false,
-      message:
-        "School information not found.",
+      message: "School information not found.",
     });
   }
-
 
   // ===================================================
   // ONLY ADMINISTRATORS CAN DELETE STUDENTS
   // ===================================================
 
   if (!isAdministrator(req)) {
-
     return res.status(403).json({
       success: false,
       message:
         "Only administrators can delete students.",
     });
   }
-
 
   // ===================================================
   // DELETE STUDENT
@@ -1336,9 +952,7 @@ export const deleteStudent = (req, res) => {
       schoolId,
     ],
     function (err) {
-
       if (err) {
-
         console.error(
           "DELETE STUDENT ERROR:",
           err.message
@@ -1350,29 +964,20 @@ export const deleteStudent = (req, res) => {
         });
       }
 
-
       if (this.changes === 0) {
-
         return res.status(404).json({
           success: false,
-          message:
-            "Student not found for this school.",
+          message: "Student not found for this school.",
         });
       }
-
 
       console.log(
         `Student ${req.params.id} deleted successfully`
       );
 
-
       return res.json({
-
         success: true,
-
-        message:
-          "Student deleted successfully",
-
+        message: "Student deleted successfully",
       });
     }
   );

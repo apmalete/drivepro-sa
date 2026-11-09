@@ -949,6 +949,8 @@ const performTestBookingUpdate = (
       test_centre = ?,
       booking_reference = ?,
       status = ?,
+      reminder_sent = 0,
+      day_reminder_sent = 0,
       instructor_id = ?,
       instructor_name = ?
 
@@ -1363,3 +1365,4 @@ const deleteBooking = (
     }
   );
 };
+

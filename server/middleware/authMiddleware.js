@@ -1,4 +1,3 @@
-
 import jwt from "jsonwebtoken";
 
 // =====================================================
@@ -6,6 +5,15 @@ import jwt from "jsonwebtoken";
 // =====================================================
 
 const JWT_SECRET = process.env.JWT_SECRET;
+
+// =====================================================
+// ROLE HELPER
+// =====================================================
+
+const getRole = (req) =>
+  String(req.user?.role || "")
+    .trim()
+    .toLowerCase();
 
 // =====================================================
 // AUTHENTICATION MIDDLEWARE
@@ -47,7 +55,6 @@ export const authenticateUser = (req, res, next) => {
       });
     }
 
-    // Verify only the expected signing algorithm.
     const decoded = jwt.verify(token, JWT_SECRET, {
       algorithms: ["HS256"],
     });
@@ -89,7 +96,7 @@ export const requireSystemAdministrator = (req, res, next) => {
     });
   }
 
-  if (req.user.role !== "System Administrator") {
+  if (getRole(req) !== "system administrator") {
     return res.status(403).json({
       success: false,
       message: "System Administrator access required.",
@@ -112,11 +119,12 @@ export const requireAdministrator = (req, res, next) => {
   }
 
   const allowedRoles = [
-    "Administrator",
-    "System Administrator",
+    "admin",
+    "administrator",
+    "system administrator",
   ];
 
-  if (!allowedRoles.includes(req.user.role)) {
+  if (!allowedRoles.includes(getRole(req))) {
     return res.status(403).json({
       success: false,
       message: "Administrator access required.",
@@ -138,7 +146,7 @@ export const requireInstructor = (req, res, next) => {
     });
   }
 
-  if (req.user.role !== "Instructor") {
+  if (getRole(req) !== "instructor") {
     return res.status(403).json({
       success: false,
       message: "Instructor access required.",
@@ -160,7 +168,7 @@ export const requireStudent = (req, res, next) => {
     });
   }
 
-  if (req.user.role !== "Student") {
+  if (getRole(req) !== "student") {
     return res.status(403).json({
       success: false,
       message: "Student access required.",
@@ -174,7 +182,11 @@ export const requireStudent = (req, res, next) => {
 // INSTRUCTOR OR ADMINISTRATOR
 // =====================================================
 
-export const requireInstructorOrAdministrator = (req, res, next) => {
+export const requireInstructorOrAdministrator = (
+  req,
+  res,
+  next
+) => {
   if (!req.user) {
     return res.status(401).json({
       success: false,
@@ -183,12 +195,13 @@ export const requireInstructorOrAdministrator = (req, res, next) => {
   }
 
   const allowedRoles = [
-    "Instructor",
-    "Administrator",
-    "System Administrator",
+    "instructor",
+    "admin",
+    "administrator",
+    "system administrator",
   ];
 
-  if (!allowedRoles.includes(req.user.role)) {
+  if (!allowedRoles.includes(getRole(req))) {
     return res.status(403).json({
       success: false,
       message: "Instructor or administrator access required.",
@@ -202,7 +215,11 @@ export const requireInstructorOrAdministrator = (req, res, next) => {
 // STUDENT OR ADMINISTRATOR
 // =====================================================
 
-export const requireStudentOrAdministrator = (req, res, next) => {
+export const requireStudentOrAdministrator = (
+  req,
+  res,
+  next
+) => {
   if (!req.user) {
     return res.status(401).json({
       success: false,
@@ -211,12 +228,13 @@ export const requireStudentOrAdministrator = (req, res, next) => {
   }
 
   const allowedRoles = [
-    "Student",
-    "Administrator",
-    "System Administrator",
+    "student",
+    "admin",
+    "administrator",
+    "system administrator",
   ];
 
-  if (!allowedRoles.includes(req.user.role)) {
+  if (!allowedRoles.includes(getRole(req))) {
     return res.status(403).json({
       success: false,
       message: "Student or administrator access required.",
@@ -230,7 +248,11 @@ export const requireStudentOrAdministrator = (req, res, next) => {
 // SETTINGS ADMINISTRATOR ACCESS
 // =====================================================
 
-export const requireSettingsAdministrator = (req, res, next) => {
+export const requireSettingsAdministrator = (
+  req,
+  res,
+  next
+) => {
   if (!req.user) {
     return res.status(401).json({
       success: false,
@@ -239,12 +261,12 @@ export const requireSettingsAdministrator = (req, res, next) => {
   }
 
   const allowedRoles = [
-    "Admin",
-    "Administrator",
-    "System Administrator",
+    "admin",
+    "administrator",
+    "system administrator",
   ];
 
-  if (!allowedRoles.includes(req.user.role)) {
+  if (!allowedRoles.includes(getRole(req))) {
     return res.status(403).json({
       success: false,
       message: "Administrator access required to manage school settings.",

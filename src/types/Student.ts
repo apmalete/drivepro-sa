@@ -7,6 +7,9 @@ export interface Student {
 
   idNumber: string;
 
+  // Date of birth, used to determine whether a guardian must sign
+  dateOfBirth?: string;
+
   gender: string;
 
   phone: string;
@@ -42,4 +45,3 @@ export interface Student {
   // School that owns this student
   school_id?: number;
 }
-

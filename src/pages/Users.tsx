@@ -1,12 +1,16 @@
 import { useEffect, useState } from "react";
+
 import {
   Paper,
   Typography,
   Button,
   Box,
+  Alert,
+  CircularProgress,
 } from "@mui/material";
 
 import AddIcon from "@mui/icons-material/Add";
+import RefreshIcon from "@mui/icons-material/Refresh";
 
 import UserTable from "../Components/UserTable";
 import UserForm from "../Components/UserForm";
@@ -21,14 +25,18 @@ import {
 } from "../services/userService";
 
 export default function Users() {
-  const [users, setUsers] =
-    useState<User[]>([]);
+  const [users, setUsers] = useState<User[]>([]);
 
-  const [open, setOpen] =
-    useState(false);
+  const [open, setOpen] = useState(false);
 
   const [selectedUser, setSelectedUser] =
     useState<User | null>(null);
+
+  const [loading, setLoading] = useState(false);
+
+  const [loadError, setLoadError] = useState("");
+
+  const [saveError, setSaveError] = useState("");
 
   // ==========================================
   // LOAD USERS
@@ -36,13 +44,35 @@ export default function Users() {
 
   const loadUsers = async () => {
     try {
+      setLoading(true);
+      setLoadError("");
+
       const data = await getUsers();
+
+      if (!Array.isArray(data)) {
+        throw new Error(
+          "The users API returned an unexpected response."
+        );
+      }
+
       setUsers(data);
-    } catch (error) {
+
+      console.log("USERS LOADED:", data.length);
+    } catch (error: any) {
       console.error(
-        "Error loading users:",
-        error
+        "ERROR LOADING USERS:",
+        error.response?.data || error
       );
+
+      setUsers([]);
+
+      setLoadError(
+        error.response?.data?.message ||
+          error.message ||
+          "Unable to load users."
+      );
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -56,6 +86,7 @@ export default function Users() {
 
   const handleAdd = () => {
     setSelectedUser(null);
+    setSaveError("");
     setOpen(true);
   };
 
@@ -65,6 +96,7 @@ export default function Users() {
 
   const handleEdit = (user: User) => {
     setSelectedUser(user);
+    setSaveError("");
     setOpen(true);
   };
 
@@ -72,29 +104,29 @@ export default function Users() {
   // DELETE USER
   // ==========================================
 
-  const handleDelete = async (
-    user: User
-  ) => {
-    const confirmDelete =
-      window.confirm(
-        `Are you sure you want to delete ${user.fullname}?`
-      );
+  const handleDelete = async (user: User) => {
+    const confirmDelete = window.confirm(
+      `Are you sure you want to delete ${user.fullname}?`
+    );
 
     if (!confirmDelete) return;
 
     try {
       await deleteUser(user.id);
 
-      alert(
-        "User deleted successfully."
-      );
+      alert("User deleted successfully.");
 
       await loadUsers();
-    } catch (error) {
-      console.error(error);
+    } catch (error: any) {
+      console.error(
+        "ERROR DELETING USER:",
+        error.response?.data || error
+      );
 
       alert(
-        "Failed to delete user."
+        error.response?.data?.message ||
+          error.message ||
+          "Failed to delete user."
       );
     }
   };
@@ -103,37 +135,37 @@ export default function Users() {
   // SAVE USER
   // ==========================================
 
-  const handleSave = async (
-    user: any
-  ) => {
+  const handleSave = async (user: any) => {
     try {
-      if (user.id) {
-        await updateUser(
-          user.id,
-          user
-        );
+      setSaveError("");
 
-        alert(
-          "User updated successfully."
-        );
+      if (user.id) {
+        await updateUser(user.id, user);
+
+        alert("User updated successfully.");
       } else {
         await addUser(user);
 
-        alert(
-          "User added successfully."
-        );
+        alert("User added successfully.");
       }
 
       setOpen(false);
       setSelectedUser(null);
 
       await loadUsers();
-    } catch (error) {
-      console.error(error);
-
-      alert(
-        "Failed to save user."
+    } catch (error: any) {
+      console.error(
+        "ERROR SAVING USER:",
+        error.response?.data || error
       );
+
+      const message =
+        error.response?.data?.message ||
+        error.message ||
+        "Failed to save user.";
+
+      setSaveError(message);
+      alert(message);
     }
   };
 
@@ -162,9 +194,7 @@ export default function Users() {
           overflow: "hidden",
         }}
       >
-        {/* ====================================
-            TITLE
-        ===================================== */}
+        {/* TITLE */}
 
         <Typography
           variant="h4"
@@ -181,24 +211,54 @@ export default function Users() {
           👥 User Management
         </Typography>
 
-        {/* ====================================
-            ADD USER
-        ===================================== */}
+        {/* ACTION BUTTONS */}
 
-        <Button
-          variant="contained"
-          startIcon={<AddIcon />}
+        <Box
           sx={{
+            display: "flex",
+            gap: 2,
+            alignItems: "center",
+            flexWrap: "wrap",
             mb: 3,
           }}
-          onClick={handleAdd}
         >
-          Add User
-        </Button>
+          <Button
+            variant="contained"
+            startIcon={<AddIcon />}
+            onClick={handleAdd}
+          >
+            Add User
+          </Button>
 
-        {/* ====================================
-            USER TABLE
-        ===================================== */}
+          <Button
+            variant="outlined"
+            startIcon={<RefreshIcon />}
+            onClick={loadUsers}
+            disabled={loading}
+          >
+            Refresh Users
+          </Button>
+        </Box>
+
+        {/* LOAD ERROR */}
+
+        {loadError && (
+          <Alert severity="error" sx={{ mb: 2 }}>
+            <strong>Unable to load users:</strong>{" "}
+            {loadError}
+          </Alert>
+        )}
+
+        {/* SAVE ERROR */}
+
+        {saveError && (
+          <Alert severity="error" sx={{ mb: 2 }}>
+            <strong>Unable to save user:</strong>{" "}
+            {saveError}
+          </Alert>
+        )}
+
+        {/* USER TABLE */}
 
         <Box
           sx={{
@@ -207,16 +267,26 @@ export default function Users() {
             minWidth: 0,
           }}
         >
-          <UserTable
-            users={users}
-            onEdit={handleEdit}
-            onDelete={handleDelete}
-          />
+          {loading ? (
+            <Box
+              sx={{
+                display: "flex",
+                justifyContent: "center",
+                p: 4,
+              }}
+            >
+              <CircularProgress />
+            </Box>
+          ) : (
+            <UserTable
+              users={users}
+              onEdit={handleEdit}
+              onDelete={handleDelete}
+            />
+          )}
         </Box>
 
-        {/* ====================================
-            USER FORM
-        ===================================== */}
+        {/* USER FORM */}
 
         <UserForm
           open={open}
@@ -224,6 +294,7 @@ export default function Users() {
           onClose={() => {
             setOpen(false);
             setSelectedUser(null);
+            setSaveError("");
           }}
           onSave={handleSave}
         />

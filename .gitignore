@@ -20,3 +20,20 @@ server/uploads/
 
 # Lethabo local backup/uploads
 server/Lethabo/uploads/
+# DrivePro-SA private student documents
+server/private-declarations/
+server/uploads/
+
+# Local databases and database snapshots
+server/*.db*
+*.db-shm
+*.db-wal
+
+# Local backups, patches and temporary files
+backups/
+DrivePro-Backup-*/
+*.patch
+*.bak
+*.backup
+*.backup.*
+*.before-*

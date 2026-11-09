@@ -575,7 +575,18 @@ const migrateStudentNumbers = (callback) => {
     }
   );
 };
+// =====================================================
+// MIGRATE STUDENT DATE OF BIRTH
+// =====================================================
 
+const migrateStudentDateOfBirth = (callback) => {
+  ensureColumn(
+    "students",
+    "dateOfBirth",
+    "TEXT",
+    callback
+  );
+};
 // =====================================================
 // MIGRATE STUDENT USER ID
 // =====================================================
@@ -747,7 +758,46 @@ const migrateFixedLessonPackageDetails = (callback) => {
     }
   );
 };
+// =====================================================
+// MIGRATE SCHOOL WHATSAPP CONNECTIONS
+// =====================================================
 
+const migrateSchoolWhatsAppConnections = (callback) => {
+  db.run(
+    `
+    CREATE TABLE IF NOT EXISTS school_whatsapp_connections (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      school_id INTEGER NOT NULL UNIQUE,
+      business_account_id TEXT,
+      waba_id TEXT,
+      phone_number_id TEXT UNIQUE,
+      display_phone_number TEXT,
+      verified_name TEXT,
+      encrypted_access_token TEXT,
+      token_iv TEXT,
+      token_auth_tag TEXT,
+      connection_status TEXT NOT NULL DEFAULT 'disconnected',
+      connected_by INTEGER,
+      connected_at TEXT,
+      updated_at TEXT DEFAULT CURRENT_TIMESTAMP,
+      created_at TEXT DEFAULT CURRENT_TIMESTAMP
+    )
+    `,
+    [],
+    (error) => {
+      if (error) {
+        console.error(
+          "School WhatsApp connections migration failed:",
+          error.message
+        );
+        return callback(error);
+      }
+
+      console.log("School WhatsApp connections table ready.");
+      callback(null);
+    }
+  );
+};
 // =====================================================
 // CREATE INDEXES
 // =====================================================
@@ -849,6 +899,43 @@ const databaseReadyCheck = () => {
 // RUN MIGRATIONS IN ORDER
 // =====================================================
 
+const migrateWhatsAppNotificationLog = (callback) => {
+  db.run(`
+    CREATE TABLE IF NOT EXISTS whatsapp_notification_log (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      idempotency_key TEXT NOT NULL UNIQUE,
+      school_id INTEGER NOT NULL,
+      booking_type TEXT NOT NULL,
+      booking_id INTEGER NOT NULL,
+      notification_type TEXT NOT NULL,
+      recipient TEXT,
+      message_id TEXT,
+      status TEXT NOT NULL DEFAULT 'sending',
+      attempts INTEGER NOT NULL DEFAULT 1,
+      last_error TEXT,
+      retry_after TEXT,
+      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      sent_at TEXT,
+      delivered_at TEXT,
+      read_at TEXT
+    )
+  `, (error) => {
+    if (error) return callback(error);
+
+    db.run(
+      "CREATE INDEX IF NOT EXISTS idx_whatsapp_notification_message_id ON whatsapp_notification_log(message_id)",
+      (indexError) => {
+        if (indexError) return callback(indexError);
+
+        db.run(
+          "CREATE INDEX IF NOT EXISTS idx_whatsapp_notification_school_booking ON whatsapp_notification_log(school_id, booking_type, booking_id)",
+          callback
+        );
+      }
+    );
+  });
+};
 const migrations = [
   ["schools", migrateSchoolsTable],
   ["school booking codes", migrateSchoolBookingCodes],
@@ -858,11 +945,14 @@ const migrations = [
   ["learner code", migrateLearnerCode],
   ["lesson WhatsApp reminders", migrateLessonWhatsAppReminders],
   ["student numbers", migrateStudentNumbers],
+  ["student date of birth", migrateStudentDateOfBirth],
   ["student user ID", migrateStudentUserId],
   ["instructor user ID", migrateInstructorUserId],
   ["lesson booking requests", migrateLessonBookingRequests],
   ["service lesson duration", migrateServiceLessonDuration],
   ["fixed lesson package details", migrateFixedLessonPackageDetails],
+  ["WhatsApp notification log", migrateWhatsAppNotificationLog],
+  ["school WhatsApp connections", migrateSchoolWhatsAppConnections],
   ["indexes", createIndexes],
   ["default school", setupDefaultSchool],
   ["default administrator", setupDefaultAdmin]
@@ -909,3 +999,4 @@ createTables((err) => {
 });
 
 export default db;
+
