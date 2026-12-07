@@ -136,6 +136,14 @@ import {
   scheduleLessonFromRequest,
 } from "./controllers/publicBookingController.js";
 
+// SCHOOL LOGO APPROVAL CONTROLLER
+import {
+  submitSchoolLogo,
+  getMySchoolLogoRequest,
+  getSchoolLogoRequests,
+  reviewSchoolLogoRequest,
+} from "./controllers/schoolLogoController.js";
+
 const app = express();
 
 const __filename = fileURLToPath(import.meta.url);
@@ -324,8 +332,19 @@ app.delete(
 // SETTINGS
 // =====================================================
 
-app.get("/settings", authenticateUser, requireSettingsAdministrator, getSettings);
-app.put("/settings", authenticateUser, requireSettingsAdministrator, updateSettings);
+app.get(
+  "/settings",
+  authenticateUser,
+  requireSettingsAdministrator,
+  getSettings
+);
+
+app.put(
+  "/settings",
+  authenticateUser,
+  requireSettingsAdministrator,
+  updateSettings
+);
 
 app.get(
   "/settings/lesson-package-prices",
@@ -416,12 +435,47 @@ app.get("/my-school-logo", authenticateUser, (req, res) => {
 // SCHOOLS
 // =====================================================
 
-app.get("/schools", authenticateUser, requireSystemAdministrator, getSchools);
-app.get("/schools/:id", authenticateUser, requireSystemAdministrator, getSchool);
-app.post("/schools", authenticateUser, requireSystemAdministrator, addSchool);
-app.put("/schools/:id", authenticateUser, requireSystemAdministrator, updateSchool);
-app.patch("/schools/:id/status", authenticateUser, requireSystemAdministrator, updateSchoolStatus);
-app.delete("/schools/:id", authenticateUser, requireSystemAdministrator, deleteSchool);
+app.get(
+  "/schools",
+  authenticateUser,
+  requireSystemAdministrator,
+  getSchools
+);
+
+app.get(
+  "/schools/:id",
+  authenticateUser,
+  requireSystemAdministrator,
+  getSchool
+);
+
+app.post(
+  "/schools",
+  authenticateUser,
+  requireSystemAdministrator,
+  addSchool
+);
+
+app.put(
+  "/schools/:id",
+  authenticateUser,
+  requireSystemAdministrator,
+  updateSchool
+);
+
+app.patch(
+  "/schools/:id/status",
+  authenticateUser,
+  requireSystemAdministrator,
+  updateSchoolStatus
+);
+
+app.delete(
+  "/schools/:id",
+  authenticateUser,
+  requireSystemAdministrator,
+  deleteSchool
+);
 
 // =====================================================
 // STUDENTS
@@ -436,8 +490,17 @@ app.delete("/students/:id", authenticateUser, deleteStudent);
 // STUDENT PROGRESS
 // =====================================================
 
-app.get("/student-progress/student/:studentId", authenticateUser, getStudentProgress);
-app.post("/student-progress", authenticateUser, addStudentProgress);
+app.get(
+  "/student-progress/student/:studentId",
+  authenticateUser,
+  getStudentProgress
+);
+
+app.post(
+  "/student-progress",
+  authenticateUser,
+  addStudentProgress
+);
 
 // =====================================================
 // LESSONS
@@ -448,9 +511,24 @@ app.get("/lessons/student/:studentName", authenticateUser, getStudentLessons);
 app.post("/lessons", authenticateUser, addLesson);
 app.put("/lessons/:id", authenticateUser, updateLesson);
 app.delete("/lessons/:id", authenticateUser, deleteLesson);
-app.get("/students/:studentId/declaration", authenticateUser, getDeclarationStatus);
-app.post("/students/:studentId/declaration/sign", authenticateUser, signStudentDeclaration);
-app.get("/students/:studentId/declaration/pdf", authenticateUser, downloadStudentDeclaration);
+
+app.get(
+  "/students/:studentId/declaration",
+  authenticateUser,
+  getDeclarationStatus
+);
+
+app.post(
+  "/students/:studentId/declaration/sign",
+  authenticateUser,
+  signStudentDeclaration
+);
+
+app.get(
+  "/students/:studentId/declaration/pdf",
+  authenticateUser,
+  downloadStudentDeclaration
+);
 
 // =====================================================
 // PUBLIC LESSON BOOKING
@@ -598,10 +676,22 @@ app.post(
 // =====================================================
 
 app.get("/test-bookings", authenticateUser, getTestBookings);
-app.get("/test-bookings/student/:studentId", authenticateUser, getStudentTestBookings);
+
+app.get(
+  "/test-bookings/student/:studentId",
+  authenticateUser,
+  getStudentTestBookings
+);
+
 app.post("/test-bookings", authenticateUser, addTestBooking);
 app.put("/test-bookings/:id", authenticateUser, updateTestBooking);
-app.patch("/test-bookings/:id/status", authenticateUser, updateTestBookingStatus);
+
+app.patch(
+  "/test-bookings/:id/status",
+  authenticateUser,
+  updateTestBookingStatus
+);
+
 app.delete("/test-bookings/:id", authenticateUser, deleteTestBooking);
 
 // =====================================================
@@ -627,7 +717,13 @@ app.delete("/vehicles/:id", authenticateUser, deleteVehicle);
 // =====================================================
 
 app.get("/payments", authenticateUser, getPayments);
-app.get("/payments/student/:studentId", authenticateUser, getStudentPayments);
+
+app.get(
+  "/payments/student/:studentId",
+  authenticateUser,
+  getStudentPayments
+);
+
 app.post("/payments", authenticateUser, addPayment);
 app.put("/payments/:id", authenticateUser, updatePayment);
 app.delete("/payments/:id", authenticateUser, deletePayment);
@@ -698,7 +794,48 @@ const uploadSchoolLogo = makeLogoUpload(schoolLogoUploadDirectory);
 const uploadAppLogo = makeLogoUpload(appLogoUploadDirectory);
 
 // =====================================================
-// SCHOOL LOGO UPLOAD
+// SCHOOL LOGO APPROVAL WORKFLOW
+// =====================================================
+
+// School administrator submits a logo for approval.
+// The active school logo is NOT changed at this stage.
+
+app.post(
+  "/upload/my-school-logo",
+  authenticateUser,
+  uploadSchoolLogo.single("logo"),
+  submitSchoolLogo
+);
+
+// School administrator checks their latest logo request.
+
+app.get(
+  "/my-school-logo-request",
+  authenticateUser,
+  getMySchoolLogoRequest
+);
+
+// System Administrator views all school logo requests.
+
+app.get(
+  "/school-logo-requests",
+  authenticateUser,
+  requireSystemAdministrator,
+  getSchoolLogoRequests
+);
+
+// System Administrator approves or rejects a logo request.
+
+app.patch(
+  "/school-logo-requests/:id/review",
+  authenticateUser,
+  requireSystemAdministrator,
+  reviewSchoolLogoRequest
+);
+
+// =====================================================
+// EXISTING SCHOOL LOGO UPLOAD
+// SYSTEM ADMINISTRATOR ONLY
 // =====================================================
 
 app.post(
@@ -827,9 +964,9 @@ app.listen(PORT, () => {
   console.log("Server running on port " + PORT);
   console.log("WhatsApp configured: " + isWhatsAppConfigured());
   console.log("Upload storage directory: " + uploadRoot);
-  console.log("Production storage: " + (process.env.NODE_ENV === "production"));
+  console.log(
+    "Production storage: " + (process.env.NODE_ENV === "production")
+  );
+
   startWhatsAppReminderScheduler();
 });
-
-
-

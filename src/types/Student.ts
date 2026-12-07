@@ -1,4 +1,4 @@
-export interface Student {
+﻿export interface Student {
   id?: number;
 
   studentNo: string;

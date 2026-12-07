@@ -1,16 +1,22 @@
+﻿
 import { useEffect, useState } from "react";
 
 import {
-  Container,
+  Box,
   Paper,
   Typography,
   Button,
   Tabs,
   Tab,
-  Box,
+  Stack,
+  Container,
 } from "@mui/material";
 
-import AddIcon from "@mui/icons-material/Add";
+import AddRoundedIcon from "@mui/icons-material/AddRounded";
+import PeopleAltOutlinedIcon from "@mui/icons-material/PeopleAltOutlined";
+import SchoolOutlinedIcon from "@mui/icons-material/SchoolOutlined";
+import BadgeOutlinedIcon from "@mui/icons-material/BadgeOutlined";
+import GroupsOutlinedIcon from "@mui/icons-material/GroupsOutlined";
 
 import StudentTable from "../Components/StudentTable";
 import StudentForm from "../Components/StudentForm";
@@ -29,15 +35,27 @@ import {
   deleteStudent,
 } from "../services/studentService";
 
-import {
-  addPayment,
-} from "../services/paymentService";
-
-import {
-  addLesson,
-} from "../services/lessonService";
+import { addPayment } from "../services/paymentService";
+import { addLesson } from "../services/lessonService";
 
 import api from "../services/api";
+
+// ==========================================
+// DESIGN
+// ==========================================
+
+const COLORS = {
+  navy: "#142D50",
+  blue: "#3267E8",
+  background: "#F4F7FC",
+  white: "#FFFFFF",
+  text: "#25344A",
+  muted: "#718096",
+  border: "#E5EAF2",
+  green: "#15966B",
+  purple: "#7956CE",
+  orange: "#D88927",
+};
 
 // ==========================================
 // EMPTY PAYMENT
@@ -51,9 +69,7 @@ const emptyPayment: Payment = {
   courseFee: 0,
   amountPaid: 0,
   balance: 0,
-  paymentDate: new Date()
-    .toISOString()
-    .split("T")[0],
+  paymentDate: new Date().toISOString().split("T")[0],
   paymentMethod: "Cash",
   amount: 0,
   reference: "",
@@ -76,37 +92,107 @@ type Vehicle = {
   model: string;
 };
 
+type StudentView = "all" | "learners" | "licences";
+
 // ==========================================
-// STUDENT VIEW TYPES
+// SUMMARY CARD
 // ==========================================
 
-type StudentView = "all" | "learners" | "licences";
+type SummaryCardProps = {
+  title: string;
+  value: number;
+  icon: React.ReactNode;
+  accent: string;
+};
+
+function SummaryCard({
+  title,
+  value,
+  icon,
+  accent,
+}: SummaryCardProps) {
+  return (
+    <Paper
+      elevation={0}
+      sx={{
+        p: 2.5,
+        borderRadius: 3,
+        border: `1px solid ${COLORS.border}`,
+        backgroundColor: COLORS.white,
+        height: "100%",
+        transition: "0.2s ease",
+        "&:hover": {
+          transform: "translateY(-3px)",
+          boxShadow: "0 8px 22px rgba(20,45,80,0.07)",
+        },
+      }}
+    >
+      <Stack
+        direction="row"
+        justifyContent="space-between"
+        alignItems="center"
+        spacing={2}
+      >
+        <Box sx={{ minWidth: 0 }}>
+          <Typography
+            sx={{
+              color: COLORS.muted,
+              fontSize: 13,
+              fontWeight: 600,
+              mb: 1,
+            }}
+          >
+            {title}
+          </Typography>
+
+          <Typography
+            sx={{
+              color: COLORS.navy,
+              fontSize: 29,
+              fontWeight: 800,
+              lineHeight: 1.2,
+            }}
+          >
+            {value}
+          </Typography>
+        </Box>
+
+        <Box
+          sx={{
+            width: 48,
+            height: 48,
+            borderRadius: 2.5,
+            backgroundColor: `${accent}16`,
+            color: accent,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            flexShrink: 0,
+            "& .MuiSvgIcon-root": {
+              fontSize: 25,
+            },
+          }}
+        >
+          {icon}
+        </Box>
+      </Stack>
+    </Paper>
+  );
+}
 
 // ==========================================
 // STUDENTS PAGE
 // ==========================================
 
 export default function Students() {
-  const [students, setStudents] =
-    useState<Student[]>([]);
+  const [students, setStudents] = useState<Student[]>([]);
+  const [instructors, setInstructors] = useState<Instructor[]>([]);
+  const [vehicles, setVehicles] = useState<Vehicle[]>([]);
 
-  const [instructors, setInstructors] =
-    useState<Instructor[]>([]);
-
-  const [vehicles, setVehicles] =
-    useState<Vehicle[]>([]);
-
-  const [open, setOpen] =
-    useState(false);
-
-  const [profileOpen, setProfileOpen] =
-    useState(false);
-
-  const [paymentOpen, setPaymentOpen] =
-    useState(false);
-
-  const [lessonOpen, setLessonOpen] =
-    useState(false);
+  const [open, setOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [paymentOpen, setPaymentOpen] = useState(false);
+  const [lessonOpen, setLessonOpen] = useState(false);
 
   const [selectedStudent, setSelectedStudent] =
     useState<Student | null>(null);
@@ -114,8 +200,7 @@ export default function Students() {
   const [lessonStudent, setLessonStudent] =
     useState<Student | null>(null);
 
-  const [payment, setPayment] =
-    useState<Payment>(emptyPayment);
+  const [payment, setPayment] = useState<Payment>(emptyPayment);
 
   const [studentView, setStudentView] =
     useState<StudentView>("all");
@@ -127,13 +212,9 @@ export default function Students() {
   const loadStudents = async () => {
     try {
       const data = await getStudents();
-
       setStudents(data);
     } catch (error) {
-      console.error(
-        "Error loading students:",
-        error
-      );
+      console.error("Error loading students:", error);
     }
   };
 
@@ -143,16 +224,10 @@ export default function Students() {
 
   const loadInstructors = async () => {
     try {
-      const response = await api.get(
-        "/instructors"
-      );
-
+      const response = await api.get("/instructors");
       setInstructors(response.data);
     } catch (error) {
-      console.error(
-        "Error loading instructors:",
-        error
-      );
+      console.error("Error loading instructors:", error);
     }
   };
 
@@ -162,16 +237,10 @@ export default function Students() {
 
   const loadVehicles = async () => {
     try {
-      const response = await api.get(
-        "/vehicles"
-      );
-
+      const response = await api.get("/vehicles");
       setVehicles(response.data);
     } catch (error) {
-      console.error(
-        "Error loading vehicles:",
-        error
-      );
+      console.error("Error loading vehicles:", error);
     }
   };
 
@@ -186,6 +255,22 @@ export default function Students() {
   }, []);
 
   // ==========================================
+  // STUDENT COUNTS
+  // ==========================================
+
+  const learnerCount = students.filter(
+    (student) =>
+      (student.learnerStatus || "Not Applicable") !==
+      "Not Applicable"
+  ).length;
+
+  const licenceCount = students.filter(
+    (student) =>
+      (student.licenceStatus || "Not Applicable") !==
+      "Not Applicable"
+  ).length;
+
+  // ==========================================
   // ADD STUDENT
   // ==========================================
 
@@ -198,9 +283,7 @@ export default function Students() {
   // VIEW STUDENT
   // ==========================================
 
-  const handleView = (
-    student: Student
-  ) => {
+  const handleView = (student: Student) => {
     setSelectedStudent(student);
     setProfileOpen(true);
   };
@@ -209,9 +292,7 @@ export default function Students() {
   // EDIT STUDENT
   // ==========================================
 
-  const handleEdit = (
-    student: Student
-  ) => {
+  const handleEdit = (student: Student) => {
     setSelectedStudent(student);
     setOpen(true);
   };
@@ -220,38 +301,24 @@ export default function Students() {
   // DELETE STUDENT
   // ==========================================
 
-  const handleDelete = async (
-    student: Student
-  ) => {
-    if (!student.id) {
-      return;
-    }
+  const handleDelete = async (student: Student) => {
+    if (!student.id) return;
 
-    const confirmDelete =
-      window.confirm(
-        `Are you sure you want to delete ${student.fullname}?`
-      );
+    const confirmDelete = window.confirm(
+      `Are you sure you want to delete ${student.fullname}?`
+    );
 
-    if (!confirmDelete) {
-      return;
-    }
+    if (!confirmDelete) return;
 
     try {
-      await deleteStudent(
-        student.id
-      );
+      await deleteStudent(student.id);
 
-      alert(
-        "Student deleted successfully."
-      );
+      alert("Student deleted successfully.");
 
       await loadStudents();
     } catch (error) {
       console.error(error);
-
-      alert(
-        "Failed to delete student."
-      );
+      alert("Failed to delete student.");
     }
   };
 
@@ -259,25 +326,14 @@ export default function Students() {
   // SAVE STUDENT
   // ==========================================
 
-  const handleSave = async (
-    student: Student
-  ) => {
+  const handleSave = async (student: Student) => {
     try {
       if (student.id) {
-        await updateStudent(
-          student.id,
-          student
-        );
-
-        alert(
-          "Student updated successfully."
-        );
+        await updateStudent(student.id, student);
+        alert("Student updated successfully.");
       } else {
         await addStudent(student);
-
-        alert(
-          "Student added successfully."
-        );
+        alert("Student added successfully.");
       }
 
       setOpen(false);
@@ -286,10 +342,7 @@ export default function Students() {
       await loadStudents();
     } catch (error) {
       console.error(error);
-
-      alert(
-        "Failed to save student."
-      );
+      alert("Failed to save student.");
     }
   };
 
@@ -297,42 +350,22 @@ export default function Students() {
   // OPEN NEW PAYMENT
   // ==========================================
 
-  const handleNewPayment = (
-    student: Student
-  ) => {
+  const handleNewPayment = (student: Student) => {
     setProfileOpen(false);
 
     const newPayment: Payment = {
       ...emptyPayment,
-
       receiptNo: `REC${Date.now()}`,
-
-      studentId:
-        student.id || 0,
-
-      studentName:
-        student.fullname,
-
-      studentNumber:
-        student.studentNo,
-
-      courseFee:
-        Number(student.courseFee),
-
-      amountPaid:
-        Number(student.amountPaid),
-
-      balance:
-        Number(student.balance),
-
-      paymentDate:
-        new Date()
-          .toISOString()
-          .split("T")[0],
+      studentId: student.id || 0,
+      studentName: student.fullname,
+      studentNumber: student.studentNo,
+      courseFee: Number(student.courseFee),
+      amountPaid: Number(student.amountPaid),
+      balance: Number(student.balance),
+      paymentDate: new Date().toISOString().split("T")[0],
     };
 
     setPayment(newPayment);
-
     setPaymentOpen(true);
   };
 
@@ -340,13 +373,9 @@ export default function Students() {
   // OPEN BOOK LESSON
   // ==========================================
 
-  const handleBookLesson = (
-    student: Student
-  ) => {
+  const handleBookLesson = (student: Student) => {
     setProfileOpen(false);
-
     setLessonStudent(student);
-
     setLessonOpen(true);
   };
 
@@ -363,27 +392,16 @@ export default function Students() {
   // SAVE LESSON
   // ==========================================
 
-  const handleSaveLesson = async (
-    lesson: Lesson
-  ) => {
+  const handleSaveLesson = async (lesson: Lesson) => {
     try {
       await addLesson(lesson);
 
-      alert(
-        "Lesson booked successfully."
-      );
+      alert("Lesson booked successfully.");
 
       handleCloseLesson();
     } catch (error) {
-      console.error(
-        "Lesson booking error:",
-        error
-      );
-
-      alert(
-        "Failed to book lesson."
-      );
-
+      console.error("Lesson booking error:", error);
+      alert("Failed to book lesson.");
       throw error;
     }
   };
@@ -393,31 +411,19 @@ export default function Students() {
   // ==========================================
 
   const handlePaymentChange = (
-    e: React.ChangeEvent<
-      HTMLInputElement |
-      HTMLTextAreaElement
-    >
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
-    const {
-      name,
-      value,
-    } = e.target;
+    const { name, value } = e.target;
 
     if (name === "amount") {
-      const amount =
-        Number(value);
+      const amount = Number(value);
 
       setPayment((previous) => ({
         ...previous,
-
         amount,
-
         balance:
           previous.courseFee -
-          (
-            previous.amountPaid +
-            amount
-          ),
+          (previous.amountPaid + amount),
       }));
 
       return;
@@ -425,7 +431,6 @@ export default function Students() {
 
     setPayment((previous) => ({
       ...previous,
-
       [name]: value,
     }));
   };
@@ -434,47 +439,31 @@ export default function Students() {
   // SAVE PAYMENT
   // ==========================================
 
-  const handleSavePayment =
-    async () => {
-      try {
-        if (!payment.studentId) {
-          alert(
-            "Please select a student."
-          );
-
-          return;
-        }
-
-        if (payment.amount <= 0) {
-          alert(
-            "Please enter a valid payment amount."
-          );
-
-          return;
-        }
-
-        await addPayment(payment);
-
-        alert(
-          "Payment saved successfully."
-        );
-
-        setPaymentOpen(false);
-
-        setPayment(emptyPayment);
-
-        await loadStudents();
-      } catch (error) {
-        console.error(
-          "Payment error:",
-          error
-        );
-
-        alert(
-          "Failed to save payment."
-        );
+  const handleSavePayment = async () => {
+    try {
+      if (!payment.studentId) {
+        alert("Please select a student.");
+        return;
       }
-    };
+
+      if (payment.amount <= 0) {
+        alert("Please enter a valid payment amount.");
+        return;
+      }
+
+      await addPayment(payment);
+
+      alert("Payment saved successfully.");
+
+      setPaymentOpen(false);
+      setPayment(emptyPayment);
+
+      await loadStudents();
+    } catch (error) {
+      console.error("Payment error:", error);
+      alert("Failed to save payment.");
+    }
+  };
 
   // ==========================================
   // CHANGE STUDENT VIEW
@@ -488,104 +477,239 @@ export default function Students() {
   };
 
   // ==========================================
-  // PAGE
+  // PAGE DESIGN
   // ==========================================
 
   return (
-    <Container
-      maxWidth="xl"
-      sx={{ mt: 4 }}
+    <Box
+      sx={{
+        minHeight: "100%",
+        backgroundColor: COLORS.background,
+        py: { xs: 2, md: 3 },
+      }}
     >
-      <Paper sx={{ p: 3 }}>
+      <Container maxWidth="xl">
+        {/* PAGE HEADING */}
 
-        {/* PAGE TITLE */}
-
-        <Typography
-          variant="h4"
-          gutterBottom
+        <Stack
+          direction={{ xs: "column", sm: "row" }}
+          alignItems={{ xs: "flex-start", sm: "center" }}
+          justifyContent="space-between"
+          spacing={2}
+          sx={{ mb: 3 }}
         >
-          ?? Student Management
-        </Typography>
+          <Box>
+            <Typography
+              sx={{
+                color: COLORS.navy,
+                fontSize: { xs: 25, md: 30 },
+                fontWeight: 800,
+                lineHeight: 1.3,
+              }}
+            >
+              Student Management
+            </Typography>
 
-        {/* STUDENT SECTIONS */}
+            <Typography
+              sx={{
+                color: COLORS.muted,
+                fontSize: 14,
+                mt: 0.75,
+              }}
+            >
+              Manage student records, learner licences and driving progress.
+            </Typography>
+          </Box>
+
+          <Button
+            variant="contained"
+            startIcon={<AddRoundedIcon />}
+            onClick={handleAdd}
+            sx={{
+              px: 2.5,
+              py: 1.25,
+              borderRadius: 2.5,
+              textTransform: "none",
+              fontWeight: 700,
+              backgroundColor: COLORS.blue,
+              boxShadow: "0 5px 14px rgba(50,103,232,0.2)",
+              "&:hover": {
+                backgroundColor: COLORS.navy,
+              },
+            }}
+          >
+            Add New Student
+          </Button>
+        </Stack>
+
+        {/* SUMMARY CARDS */}
 
         <Box
           sx={{
-            borderBottom: 1,
-            borderColor: "divider",
+            display: "grid",
+            gridTemplateColumns: {
+              xs: "1fr",
+              sm: "repeat(2, minmax(0, 1fr))",
+              lg: "repeat(3, minmax(0, 1fr))",
+            },
+            gap: 2,
             mb: 3,
           }}
         >
-          <Tabs
-            value={studentView}
-            onChange={handleViewChange}
-            variant="scrollable"
-            scrollButtons="auto"
-          >
-            <Tab
-              value="all"
-              label={`ALL STUDENTS (${students.length})`}
-            />
+          <SummaryCard
+            title="Total Students"
+            value={students.length}
+            icon={<PeopleAltOutlinedIcon />}
+            accent={COLORS.blue}
+          />
 
-            <Tab
-              value="learners"
-              label={`LEARNERS (${
-                students.filter(
-                  (student) =>
-                    (student.learnerStatus || "Not Applicable") !==
-                    "Not Applicable"
-                ).length
-              })`}
-            />
+          <SummaryCard
+            title="Learner Licence Records"
+            value={learnerCount}
+            icon={<SchoolOutlinedIcon />}
+            accent={COLORS.purple}
+          />
 
-            <Tab
-              value="licences"
-              label={`LICENCES (${
-                students.filter(
-                  (student) =>
-                    (student.licenceStatus || "Not Applicable") !==
-                    "Not Applicable"
-                ).length
-              })`}
-            />
-          </Tabs>
+          <SummaryCard
+            title="Driving Licence Records"
+            value={licenceCount}
+            icon={<BadgeOutlinedIcon />}
+            accent={COLORS.green}
+          />
         </Box>
 
-        {/* ADD STUDENT */}
+        {/* STUDENT MANAGEMENT PANEL */}
 
-        <Button
-          variant="contained"
-          startIcon={
-            <AddIcon />
-          }
-          sx={{ mb: 3 }}
-          onClick={handleAdd}
+        <Paper
+          elevation={0}
+          sx={{
+            border: `1px solid ${COLORS.border}`,
+            borderRadius: 3,
+            backgroundColor: COLORS.white,
+            overflow: "hidden",
+          }}
         >
-          Add Student
-        </Button>
+          {/* PANEL HEADING */}
 
-        {/* STUDENT TABLE */}
+          <Box
+            sx={{
+              px: { xs: 2, md: 3 },
+              pt: 2.5,
+              pb: 2,
+            }}
+          >
+            <Stack
+              direction="row"
+              alignItems="center"
+              spacing={1.5}
+            >
+              <Box
+                sx={{
+                  width: 42,
+                  height: 42,
+                  borderRadius: 2,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  backgroundColor: "#EEF4FF",
+                  color: COLORS.blue,
+                }}
+              >
+                <GroupsOutlinedIcon />
+              </Box>
 
-        <StudentTable
-          students={students}
-          view={studentView}
-          onView={handleView}
-          onEdit={handleEdit}
-          onDelete={handleDelete}
-        />
+              <Box>
+                <Typography
+                  sx={{
+                    color: COLORS.navy,
+                    fontWeight: 750,
+                    fontSize: 17,
+                  }}
+                >
+                  Student Directory
+                </Typography>
+
+                <Typography
+                  sx={{
+                    color: COLORS.muted,
+                    fontSize: 12,
+                  }}
+                >
+                  View and manage registered students
+                </Typography>
+              </Box>
+            </Stack>
+          </Box>
+
+          <Box
+            sx={{
+              borderBottom: `1px solid ${COLORS.border}`,
+              px: { xs: 1, md: 2 },
+            }}
+          >
+            <Tabs
+              value={studentView}
+              onChange={handleViewChange}
+              variant="scrollable"
+              scrollButtons="auto"
+              sx={{
+                minHeight: 54,
+                "& .MuiTab-root": {
+                  minHeight: 54,
+                  textTransform: "none",
+                  fontSize: 13,
+                  fontWeight: 700,
+                  color: COLORS.muted,
+                  px: 2,
+                },
+                "& .Mui-selected": {
+                  color: `${COLORS.blue} !important`,
+                },
+                "& .MuiTabs-indicator": {
+                  height: 3,
+                  borderRadius: "3px 3px 0 0",
+                  backgroundColor: COLORS.blue,
+                },
+              }}
+            >
+              <Tab
+                value="all"
+                label={`All Students (${students.length})`}
+              />
+
+              <Tab
+                value="learners"
+                label={`Learners (${learnerCount})`}
+              />
+
+              <Tab
+                value="licences"
+                label={`Licences (${licenceCount})`}
+              />
+            </Tabs>
+          </Box>
+
+          {/* STUDENT TABLE */}
+
+          <Box sx={{ p: { xs: 1.5, md: 2.5 } }}>
+            <StudentTable
+              students={students}
+              view={studentView}
+              onView={handleView}
+              onEdit={handleEdit}
+              onDelete={handleDelete}
+            />
+          </Box>
+        </Paper>
 
         {/* STUDENT FORM */}
 
         <StudentForm
           open={open}
-          student={
-            selectedStudent
-          }
+          student={selectedStudent}
           onClose={() => {
             setOpen(false);
-            setSelectedStudent(
-              null
-            );
+            setSelectedStudent(null);
           }}
           onSave={handleSave}
         />
@@ -594,21 +718,13 @@ export default function Students() {
 
         <StudentProfile
           open={profileOpen}
-          student={
-            selectedStudent
-          }
+          student={selectedStudent}
           onClose={() => {
             setProfileOpen(false);
-            setSelectedStudent(
-              null
-            );
+            setSelectedStudent(null);
           }}
-          onNewPayment={
-            handleNewPayment
-          }
-          onBookLesson={
-            handleBookLesson
-          }
+          onNewPayment={handleNewPayment}
+          onBookLesson={handleBookLesson}
         />
 
         {/* PAYMENT FORM */}
@@ -619,16 +735,10 @@ export default function Students() {
           students={students}
           onClose={() => {
             setPaymentOpen(false);
-            setPayment(
-              emptyPayment
-            );
+            setPayment(emptyPayment);
           }}
-          onChange={
-            handlePaymentChange
-          }
-          onSave={
-            handleSavePayment
-          }
+          onChange={handlePaymentChange}
+          onSave={handleSavePayment}
         />
 
         {/* LESSON FORM */}
@@ -639,16 +749,10 @@ export default function Students() {
           students={students}
           instructors={instructors}
           vehicles={vehicles}
-          onClose={
-            handleCloseLesson
-          }
-          onSave={
-            handleSaveLesson
-          }
+          onClose={handleCloseLesson}
+          onSave={handleSaveLesson}
         />
-
-      </Paper>
-    </Container>
+      </Container>
+    </Box>
   );
 }
-

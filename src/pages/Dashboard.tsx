@@ -1,4 +1,4 @@
-
+﻿
 import { useCallback, useEffect, useState } from "react";
 
 import {
@@ -15,6 +15,7 @@ import {
   CircularProgress,
   Stack,
   Divider,
+  LinearProgress,
 } from "@mui/material";
 
 import DashboardIcon from "@mui/icons-material/Dashboard";
@@ -22,7 +23,6 @@ import PeopleAltOutlinedIcon from "@mui/icons-material/PeopleAltOutlined";
 import SchoolOutlinedIcon from "@mui/icons-material/SchoolOutlined";
 import DirectionsCarOutlinedIcon from "@mui/icons-material/DirectionsCarOutlined";
 import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
-import EventAvailableOutlinedIcon from "@mui/icons-material/EventAvailableOutlined";
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import CancelOutlinedIcon from "@mui/icons-material/CancelOutlined";
 import UpcomingOutlinedIcon from "@mui/icons-material/UpcomingOutlined";
@@ -31,6 +31,7 @@ import PaymentsOutlinedIcon from "@mui/icons-material/PaymentsOutlined";
 import RefreshIcon from "@mui/icons-material/Refresh";
 import AccessTimeOutlinedIcon from "@mui/icons-material/AccessTimeOutlined";
 import BoltOutlinedIcon from "@mui/icons-material/BoltOutlined";
+import TrendingUpIcon from "@mui/icons-material/TrendingUp";
 
 import Sidebar from "../Components/Sidebar";
 import Header from "../Components/Header";
@@ -40,10 +41,6 @@ import {
   getDashboard,
   getTodaysLessons,
 } from "../services/dashboardService";
-
-// =====================================================
-// TYPES
-// =====================================================
 
 interface DashboardData {
   totalStudents: number;
@@ -74,34 +71,40 @@ interface CurrentUser {
   school_id?: number;
 }
 
-// =====================================================
-// DESIGN
-// =====================================================
-
-const COLORS = {
-  navy: "#163568",
-  blue: "#2864D7",
-  background: "#F4F7FB",
+const C = {
+  navy: "#172B4D",
+  blue: "#3867E8",
+  background: "#F5F7FB",
   white: "#FFFFFF",
-  text: "#1D2939",
-  muted: "#667085",
-  border: "#E4EAF2",
-  green: "#16845B",
-  orange: "#C77716",
-  red: "#D14343",
-  purple: "#7555C9",
+  text: "#263449",
+  muted: "#7B8798",
+  border: "#E8EDF4",
+  green: "#18A779",
+  orange: "#E99A35",
+  red: "#E45B65",
+  purple: "#8665D8",
 };
 
-// =====================================================
-// STATISTIC CARD
-// =====================================================
+const emptyDashboard: DashboardData = {
+  totalStudents: 0,
+  totalInstructors: 0,
+  totalVehicles: 0,
+  totalLessons: 0,
+  todayLessons: 0,
+  bookedLessons: 0,
+  completedLessons: 0,
+  cancelledLessons: 0,
+  upcomingLessons: 0,
+  monthlyIncome: 0,
+  outstandingBalance: 0,
+};
 
 interface StatCardProps {
   title: string;
   value: string | number;
   icon: React.ReactNode;
   accent: string;
-  description?: string;
+  subtitle?: string;
 }
 
 function StatCard({
@@ -109,41 +112,32 @@ function StatCard({
   value,
   icon,
   accent,
-  description,
+  subtitle,
 }: StatCardProps) {
   return (
     <Paper
       elevation={0}
       sx={{
-        p: 2,
-        minWidth: 0,
-        minHeight: 112,
+        p: 2.5,
+        borderRadius: 3,
+        border: `1px solid ${C.border}`,
         height: "100%",
         boxSizing: "border-box",
-        border: `1px solid ${COLORS.border}`,
-        borderRadius: 3,
-        backgroundColor: COLORS.white,
-        transition: "box-shadow 0.2s ease, transform 0.2s ease",
+        transition: "0.2s ease",
         "&:hover": {
-          transform: "translateY(-2px)",
-          boxShadow: "0 8px 24px rgba(22,53,104,0.08)",
+          transform: "translateY(-3px)",
+          boxShadow: "0 10px 28px rgba(30,50,90,0.07)",
         },
       }}
     >
-      <Stack
-        direction="row"
-        justifyContent="space-between"
-        alignItems="flex-start"
-        spacing={1}
-      >
-        <Box sx={{ minWidth: 0, flex: 1 }}>
+      <Stack direction="row" justifyContent="space-between" spacing={1}>
+        <Box sx={{ minWidth: 0 }}>
           <Typography
-            variant="body2"
             sx={{
-              color: COLORS.muted,
-              fontWeight: 500,
-              lineHeight: 1.4,
-              mb: 1,
+              color: C.muted,
+              fontSize: 13,
+              fontWeight: 600,
+              mb: 1.5,
             }}
           >
             {title}
@@ -151,43 +145,35 @@ function StatCard({
 
           <Typography
             sx={{
-              color: COLORS.text,
-              fontSize: { xs: "1.35rem", md: "1.6rem" },
-              fontWeight: 750,
-              lineHeight: 1.3,
+              color: C.navy,
+              fontSize: { xs: 25, md: 29 },
+              fontWeight: 800,
+              lineHeight: 1.2,
               overflowWrap: "anywhere",
             }}
           >
             {value}
           </Typography>
 
-          {description && (
-            <Typography
-              variant="caption"
-              sx={{
-                display: "block",
-                color: COLORS.muted,
-                mt: 0.75,
-                lineHeight: 1.4,
-              }}
-            >
-              {description}
+          {subtitle && (
+            <Typography sx={{ color: C.muted, fontSize: 11, mt: 1 }}>
+              {subtitle}
             </Typography>
           )}
         </Box>
 
         <Box
           sx={{
-            width: 40,
-            height: 40,
+            width: 45,
+            height: 45,
+            borderRadius: 2.5,
             flexShrink: 0,
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            borderRadius: 2.5,
             color: accent,
-            backgroundColor: `${accent}14`,
-            "& .MuiSvgIcon-root": { fontSize: 22 },
+            backgroundColor: `${accent}15`,
+            "& svg": { fontSize: 23 },
           }}
         >
           {icon}
@@ -197,39 +183,18 @@ function StatCard({
   );
 }
 
-// =====================================================
-// DASHBOARD
-// =====================================================
-
 function Dashboard() {
   const [currentUser, setCurrentUser] = useState<CurrentUser>({});
-
-  const [dashboard, setDashboard] = useState<DashboardData>({
-    totalStudents: 0,
-    totalInstructors: 0,
-    totalVehicles: 0,
-    totalLessons: 0,
-    todayLessons: 0,
-    bookedLessons: 0,
-    completedLessons: 0,
-    cancelledLessons: 0,
-    upcomingLessons: 0,
-    monthlyIncome: 0,
-    outstandingBalance: 0,
-  });
-
+  const [dashboard, setDashboard] =
+    useState<DashboardData>(emptyDashboard);
   const [todaysLessons, setTodaysLessons] =
     useState<TodaysLesson[]>([]);
-
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
-
-  // READ LOGGED-IN USER
 
   useEffect(() => {
     try {
       const storedUser = localStorage.getItem("user");
-
       if (storedUser) {
         setCurrentUser(JSON.parse(storedUser) as CurrentUser);
       }
@@ -238,9 +203,7 @@ function Dashboard() {
     }
   }, []);
 
-  const role = String(currentUser.role || "")
-    .trim()
-    .toLowerCase();
+  const role = String(currentUser.role || "").trim().toLowerCase();
 
   const isRestrictedRole =
     role.includes("instructor") || role.includes("student");
@@ -249,8 +212,6 @@ function Dashboard() {
     currentUser.fullname?.trim() ||
     currentUser.username?.trim() ||
     "there";
-
-  // LOAD DASHBOARD DATA
 
   const loadAllData = useCallback(async () => {
     setLoading(true);
@@ -278,20 +239,18 @@ function Dashboard() {
     void loadAllData();
   }, [loadAllData]);
 
-  // FORMATTING
+  const today = new Date().toLocaleDateString("en-ZA", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
 
   const formatMoney = (amount: number) =>
     `R ${Number(amount || 0).toLocaleString("en-ZA", {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     })}`;
-
-  const today = new Date().toLocaleDateString("en-ZA", {
-    weekday: "long",
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
 
   const getStatusColor = (
     status: string
@@ -310,85 +269,100 @@ function Dashboard() {
     }
   };
 
-  // SCHOOL OVERVIEW
-
-  const mainStats = [
+  const mainStats: StatCardProps[] = [
     {
       title: "Total Students",
       value: dashboard.totalStudents,
       icon: <PeopleAltOutlinedIcon />,
-      accent: COLORS.blue,
+      accent: C.blue,
     },
     {
       title: "Instructors",
       value: dashboard.totalInstructors,
       icon: <SchoolOutlinedIcon />,
-      accent: COLORS.purple,
+      accent: C.purple,
     },
     {
       title: "Vehicles",
       value: dashboard.totalVehicles,
       icon: <DirectionsCarOutlinedIcon />,
-      accent: COLORS.green,
+      accent: C.green,
     },
     {
       title: "Total Lessons",
       value: dashboard.totalLessons,
       icon: <CalendarMonthOutlinedIcon />,
-      accent: COLORS.orange,
+      accent: C.orange,
     },
   ];
 
-  // LESSON STATISTICS
-
-  const lessonStats = [
+  const lessonStats: StatCardProps[] = [
     {
       title: "Today's Lessons",
       value: dashboard.todayLessons,
-      icon: <EventAvailableOutlinedIcon />,
-      accent: COLORS.blue,
+      icon: <AccessTimeOutlinedIcon />,
+      accent: C.blue,
     },
     {
       title: "Booked Lessons",
       value: dashboard.bookedLessons,
       icon: <CalendarMonthOutlinedIcon />,
-      accent: COLORS.purple,
+      accent: C.purple,
     },
     {
       title: "Completed",
       value: dashboard.completedLessons,
       icon: <CheckCircleOutlineIcon />,
-      accent: COLORS.green,
+      accent: C.green,
     },
     {
       title: "Cancelled",
       value: dashboard.cancelledLessons,
       icon: <CancelOutlinedIcon />,
-      accent: COLORS.red,
+      accent: C.red,
     },
     {
       title: "Upcoming",
       value: dashboard.upcomingLessons,
       icon: <UpcomingOutlinedIcon />,
-      accent: COLORS.orange,
+      accent: C.orange,
     },
   ];
 
-  const headingSx = {
-    color: COLORS.navy,
-    fontWeight: 700,
-    lineHeight: 1.4,
-    mb: 1.75,
-  };
+  const statusItems = [
+    {
+      label: "Completed lessons",
+      value: dashboard.completedLessons,
+      color: C.green,
+    },
+    {
+      label: "Booked lessons",
+      value: dashboard.bookedLessons,
+      color: C.blue,
+    },
+    {
+      label: "Upcoming lessons",
+      value: dashboard.upcomingLessons,
+      color: C.orange,
+    },
+    {
+      label: "Cancelled lessons",
+      value: dashboard.cancelledLessons,
+      color: C.red,
+    },
+  ];
 
-  // PAGE LAYOUT
+  const totalStatusLessons = statusItems.reduce(
+    (total, item) => total + Math.max(0, Number(item.value) || 0),
+    0
+  );
 
   return (
     <Box
       sx={{
         display: "flex",
         minHeight: "100vh",
-        backgroundColor: COLORS.background,
+        backgroundColor: C.background,
       }}
     >
       <Sidebar />
@@ -401,130 +375,65 @@ function Dashboard() {
           flexDirection: "column",
         }}
       >
-        <Header title="DrivePro-SA Dashboard" />
+        <Header title="Dashboard Overview" />
 
         <Box
           component="main"
           sx={{
-            p: { xs: 2, sm: 2.5, lg: 3 },
             width: "100%",
             maxWidth: 1800,
             mx: "auto",
+            p: { xs: 2, md: 3 },
             boxSizing: "border-box",
           }}
         >
-          {/* WELCOME BANNER - NO CAR IMAGE */}
-
-          <Paper
-            elevation={0}
-            sx={{
-              position: "relative",
-              overflow: "hidden",
-              mb: 3,
-              p: { xs: 2.5, sm: 3, lg: 3.5 },
-              minHeight: 235,
-              display: "flex",
-              alignItems: "center",
-              borderRadius: 4,
-              border: "1px solid #D9E6FA",
-              background:
-                "linear-gradient(115deg, #FFFFFF 0%, #F0F6FF 60%, #DCEAFF 100%)",
-            }}
+          <Stack
+            direction={{ xs: "column", sm: "row" }}
+            justifyContent="space-between"
+            alignItems={{ xs: "flex-start", sm: "center" }}
+            spacing={2}
+            sx={{ mb: 3 }}
           >
-            <Box sx={{ width: "100%", maxWidth: 850 }}>
-              <Chip
-                icon={<DashboardIcon />}
-                label="DRIVING SCHOOL DASHBOARD"
-                size="small"
-                sx={{
-                  mb: 1.75,
-                  color: COLORS.blue,
-                  backgroundColor: "#E4EEFF",
-                  fontWeight: 700,
-                  letterSpacing: 0.4,
-                  "& .MuiChip-icon": { color: COLORS.blue },
-                }}
-              />
-
+            <Box>
               <Typography
                 sx={{
-                  color: COLORS.navy,
+                  color: C.navy,
                   fontWeight: 800,
-                  fontSize: {
-                    xs: "1.65rem",
-                    sm: "2rem",
-                    lg: "2.15rem",
-                  },
-                  lineHeight: 1.25,
-                  overflowWrap: "break-word",
+                  fontSize: 24,
                 }}
               >
-                Welcome, {displayName}!
+                Welcome back, {displayName}
               </Typography>
-
-              <Typography
-                sx={{
-                  color: COLORS.muted,
-                  mt: 1,
-                  mb: 2,
-                  maxWidth: 600,
-                  lineHeight: 1.65,
-                  fontSize: "0.95rem",
-                }}
-              >
-                Manage your driving school, track lessons, and keep your
-                students moving towards success.
+              <Typography sx={{ color: C.muted, fontSize: 13, mt: 0.5 }}>
+                Here is what's happening at your driving school today.
               </Typography>
-
-              <Stack
-                direction={{ xs: "column", sm: "row" }}
-                alignItems={{ xs: "flex-start", sm: "center" }}
-                spacing={2}
-              >
-                <Stack direction="row" alignItems="center" spacing={1}>
-                  <CalendarMonthOutlinedIcon
-                    sx={{ color: COLORS.blue, fontSize: 20 }}
-                  />
-                  <Typography
-                    variant="body2"
-                    sx={{ color: COLORS.navy, fontWeight: 600 }}
-                  >
-                    {today}
-                  </Typography>
-                </Stack>
-
-                <Button
-                  variant="contained"
-                  startIcon={
-                    loading ? (
-                      <CircularProgress size={17} color="inherit" />
-                    ) : (
-                      <RefreshIcon />
-                    )
-                  }
-                  onClick={() => void loadAllData()}
-                  disabled={loading}
-                  sx={{
-                    borderRadius: 2,
-                    px: 2,
-                    py: 1,
-                    textTransform: "none",
-                    whiteSpace: "nowrap",
-                    fontWeight: 700,
-                    backgroundColor: COLORS.blue,
-                    boxShadow: "0 5px 14px rgba(40,100,215,0.2)",
-                    "&:hover": {
-                      backgroundColor: COLORS.navy,
-                    },
-                  }}
-                >
-                  {loading ? "Refreshing..." : "Refresh Dashboard"}
-                </Button>
-              </Stack>
             </Box>
-          </Paper>
 
-          {/* ERROR MESSAGE */}
+            <Button
+              variant="contained"
+              startIcon={
+                loading ? (
+                  <CircularProgress size={16} color="inherit" />
+                ) : (
+                  <RefreshIcon />
+                )
+              }
+              onClick={() => void loadAllData()}
+              disabled={loading}
+              sx={{
+                backgroundColor: C.blue,
+                borderRadius: 2,
+                px: 2.5,
+                py: 1.1,
+                textTransform: "none",
+                fontWeight: 700,
+                boxShadow: "none",
+                "&:hover": { backgroundColor: C.navy },
+              }}
+            >
+              {loading ? "Refreshing..." : "Refresh"}
+            </Button>
+          </Stack>
 
           {errorMessage && (
             <Paper
@@ -532,9 +441,8 @@ function Dashboard() {
               sx={{
                 p: 2,
                 mb: 3,
-                border: "1px solid #F1B6B6",
+                border: "1px solid #F2B8B8",
                 borderRadius: 2,
-                backgroundColor: "#FFF5F5",
               }}
             >
               <Typography color="error">{errorMessage}</Typography>
@@ -548,23 +456,30 @@ function Dashboard() {
             </Paper>
           )}
 
-          {/* SCHOOL OVERVIEW */}
-
           <Box sx={{ mb: 3 }}>
-            <Typography variant="h6" sx={headingSx}>
-              School Overview
-            </Typography>
+            <Stack
+              direction="row"
+              alignItems="center"
+              spacing={1}
+              sx={{ mb: 2 }}
+            >
+              <DashboardIcon sx={{ color: C.blue }} />
+              <Typography
+                sx={{ color: C.navy, fontWeight: 800, fontSize: 17 }}
+              >
+                School Overview
+              </Typography>
+            </Stack>
 
             <Box
               sx={{
                 display: "grid",
                 gridTemplateColumns: {
-                  xs: "minmax(0, 1fr)",
+                  xs: "1fr",
                   sm: "repeat(2, minmax(0, 1fr))",
-                  lg: "repeat(4, minmax(0, 1fr))",
+                  xl: "repeat(4, minmax(0, 1fr))",
                 },
-                gap: 1.5,
-                alignItems: "stretch",
+                gap: 2,
               }}
             >
               {mainStats.map((stat) => (
@@ -575,10 +490,10 @@ function Dashboard() {
             </Box>
           </Box>
 
-          {/* LESSON STATISTICS */}
-
           <Box sx={{ mb: 3 }}>
-            <Typography variant="h6" sx={headingSx}>
+            <Typography
+              sx={{ color: C.navy, fontWeight: 800, fontSize: 17, mb: 2 }}
+            >
               Lesson Statistics
             </Typography>
 
@@ -586,13 +501,12 @@ function Dashboard() {
               sx={{
                 display: "grid",
                 gridTemplateColumns: {
-                  xs: "minmax(0, 1fr)",
+                  xs: "1fr",
                   sm: "repeat(2, minmax(0, 1fr))",
-                  md: "repeat(3, minmax(0, 1fr))",
+                  lg: "repeat(3, minmax(0, 1fr))",
                   xl: "repeat(5, minmax(0, 1fr))",
                 },
-                gap: 1.5,
-                alignItems: "stretch",
+                gap: 2,
               }}
             >
               {lessonStats.map((stat) => (
@@ -603,11 +517,11 @@ function Dashboard() {
             </Box>
           </Box>
 
-          {/* FINANCIAL OVERVIEW */}
-
           {!isRestrictedRole && (
             <Box sx={{ mb: 3 }}>
-              <Typography variant="h6" sx={headingSx}>
+              <Typography
+                sx={{ color: C.navy, fontWeight: 800, fontSize: 17, mb: 2 }}
+              >
                 Financial Overview
               </Typography>
 
@@ -615,273 +529,136 @@ function Dashboard() {
                 sx={{
                   display: "grid",
                   gridTemplateColumns: {
-                    xs: "minmax(0, 1fr)",
+                    xs: "1fr",
                     md: "repeat(2, minmax(0, 1fr))",
                   },
-                  gap: 1.5,
-                  alignItems: "stretch",
+                  gap: 2,
                 }}
               >
-                <Box sx={{ minWidth: 0 }}>
-                  <StatCard
-                    title="Monthly Income"
-                    value={formatMoney(dashboard.monthlyIncome)}
-                    icon={<PaymentsOutlinedIcon />}
-                    accent={COLORS.green}
-                    description="Income recorded for the month"
-                  />
-                </Box>
+                <StatCard
+                  title="Monthly Income"
+                  value={formatMoney(dashboard.monthlyIncome)}
+                  icon={<PaymentsOutlinedIcon />}
+                  accent={C.green}
+                  subtitle="Income recorded for the month"
+                />
 
-                <Box sx={{ minWidth: 0 }}>
-                  <StatCard
-                    title="Outstanding Balance"
-                    value={formatMoney(dashboard.outstandingBalance)}
-                    icon={<AccountBalanceWalletOutlinedIcon />}
-                    accent={COLORS.orange}
-                    description="Payments still outstanding"
-                  />
-                </Box>
+                <StatCard
+                  title="Outstanding Balance"
+                  value={formatMoney(dashboard.outstandingBalance)}
+                  icon={<AccountBalanceWalletOutlinedIcon />}
+                  accent={C.orange}
+                  subtitle="Payments still outstanding"
+                />
               </Box>
             </Box>
           )}
-
-          {/* TODAY'S LESSONS AND QUICK ACTIONS */}
 
           <Box
             sx={{
               display: "grid",
               gridTemplateColumns: {
-                xs: "minmax(0, 1fr)",
-                lg: "minmax(0, 1.8fr) minmax(260px, 1fr)",
+                xs: "1fr",
+                lg: "minmax(0, 1.5fr) minmax(280px, 0.85fr)",
               },
               gap: 2,
-              alignItems: "start",
+              mb: 3,
+              alignItems: "stretch",
             }}
           >
-            {/* TODAY'S LESSONS */}
-
             <Paper
               elevation={0}
               sx={{
-                minWidth: 0,
-                border: `1px solid ${COLORS.border}`,
+                p: 2.5,
+                border: `1px solid ${C.border}`,
                 borderRadius: 3,
-                overflow: "hidden",
-                backgroundColor: COLORS.white,
-              }}
-            >
-              <Box
-                sx={{
-                  p: 2,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  gap: 2,
-                }}
-              >
-                <Stack
-                  direction="row"
-                  alignItems="center"
-                  spacing={1.5}
-                  sx={{ minWidth: 0 }}
-                >
-                  <Box
-                    sx={{
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      width: 40,
-                      height: 40,
-                      flexShrink: 0,
-                      borderRadius: 2,
-                      color: COLORS.blue,
-                      backgroundColor: "#EEF4FF",
-                    }}
-                  >
-                    <AccessTimeOutlinedIcon />
-                  </Box>
-
-                  <Box sx={{ minWidth: 0 }}>
-                    <Typography
-                      sx={{
-                        color: COLORS.navy,
-                        fontWeight: 700,
-                        fontSize: "1rem",
-                        lineHeight: 1.4,
-                      }}
-                    >
-                      Today's Lessons
-                    </Typography>
-                    <Typography variant="caption" sx={{ color: COLORS.muted }}>
-                      Scheduled driving sessions
-                    </Typography>
-                  </Box>
-                </Stack>
-
-                <Chip
-                  label={todaysLessons.length}
-                  size="small"
-                  sx={{
-                    flexShrink: 0,
-                    color: COLORS.blue,
-                    backgroundColor: "#EEF4FF",
-                    fontWeight: 700,
-                  }}
-                />
-              </Box>
-
-              <Divider sx={{ borderColor: COLORS.border }} />
-
-              <Box sx={{ width: "100%", overflowX: "auto" }}>
-                <Table
-                  size="small"
-                  sx={{
-                    width: "100%",
-                    minWidth: 620,
-                    "& .MuiTableCell-root": {
-                      borderColor: COLORS.border,
-                      py: 1.25,
-                      px: 1.5,
-                    },
-                  }}
-                >
-                  <TableHead>
-                    <TableRow sx={{ backgroundColor: "#F8FAFD" }}>
-                      {[
-                        "Time",
-                        "Student",
-                        "Instructor",
-                        "Vehicle",
-                        "Status",
-                      ].map((heading) => (
-                        <TableCell key={heading}>
-                          <Typography
-                            variant="caption"
-                            sx={{
-                              color: COLORS.muted,
-                              fontWeight: 700,
-                              textTransform: "uppercase",
-                              letterSpacing: 0.3,
-                              whiteSpace: "nowrap",
-                            }}
-                          >
-                            {heading}
-                          </Typography>
-                        </TableCell>
-                      ))}
-                    </TableRow>
-                  </TableHead>
-
-                  <TableBody>
-                    {todaysLessons.length === 0 ? (
-                      <TableRow>
-                        <TableCell colSpan={5} align="center" sx={{ py: 5 }}>
-                          <CalendarMonthOutlinedIcon
-                            sx={{
-                              fontSize: 34,
-                              color: "#98A2B3",
-                              mb: 1,
-                            }}
-                          />
-                          <Typography
-                            sx={{ color: COLORS.text, fontWeight: 600 }}
-                          >
-                            No lessons scheduled
-                          </Typography>
-                          <Typography
-                            variant="body2"
-                            sx={{ color: COLORS.muted, mt: 0.5 }}
-                          >
-                            Today's lessons will appear here.
-                          </Typography>
-                        </TableCell>
-                      </TableRow>
-                    ) : (
-                      todaysLessons.map((lesson, index) => (
-                        <TableRow
-                          key={`${lesson.student}-${lesson.lesson_time}-${index}`}
-                          hover
-                        >
-                          <TableCell sx={{ whiteSpace: "nowrap" }}>
-                            <Typography
-                              variant="body2"
-                              sx={{ color: COLORS.text, fontWeight: 600 }}
-                            >
-                              {lesson.lesson_time || "—"}
-                            </Typography>
-                          </TableCell>
-                          <TableCell sx={{ whiteSpace: "nowrap" }}>
-                            {lesson.student || "—"}
-                          </TableCell>
-                          <TableCell sx={{ whiteSpace: "nowrap" }}>
-                            {lesson.instructor || "—"}
-                          </TableCell>
-                          <TableCell sx={{ whiteSpace: "nowrap" }}>
-                            {lesson.vehicle || "—"}
-                          </TableCell>
-                          <TableCell sx={{ whiteSpace: "nowrap" }}>
-                            <Chip
-                              label={lesson.status || "Unknown"}
-                              color={getStatusColor(lesson.status)}
-                              size="small"
-                              variant="outlined"
-                            />
-                          </TableCell>
-                        </TableRow>
-                      ))
-                    )}
-                  </TableBody>
-                </Table>
-              </Box>
-            </Paper>
-
-            {/* QUICK ACTIONS */}
-
-            <Paper
-              elevation={0}
-              sx={{
-                p: 2,
-                minWidth: 0,
-                border: `1px solid ${COLORS.border}`,
-                borderRadius: 3,
-                backgroundColor: COLORS.white,
               }}
             >
               <Stack
                 direction="row"
                 alignItems="center"
-                spacing={1.5}
+                spacing={1}
+                sx={{ mb: 2.5 }}
+              >
+                <TrendingUpIcon sx={{ color: C.blue }} />
+                <Box>
+                  <Typography sx={{ color: C.navy, fontWeight: 800 }}>
+                    Lesson Status Overview
+                  </Typography>
+                  <Typography sx={{ color: C.muted, fontSize: 11 }}>
+                    Breakdown of the current lesson figures
+                  </Typography>
+                </Box>
+              </Stack>
+
+              {statusItems.map((item) => {
+                const percentage =
+                  totalStatusLessons > 0
+                    ? (Math.max(0, Number(item.value) || 0) /
+                        totalStatusLessons) *
+                      100
+                    : 0;
+
+                return (
+                  <Box key={item.label} sx={{ mb: 2.5 }}>
+                    <Stack
+                      direction="row"
+                      justifyContent="space-between"
+                      sx={{ mb: 0.8 }}
+                    >
+                      <Typography sx={{ color: C.text, fontSize: 13 }}>
+                        {item.label}
+                      </Typography>
+                      <Typography
+                        sx={{
+                          color: C.navy,
+                          fontSize: 13,
+                          fontWeight: 700,
+                        }}
+                      >
+                        {item.value}
+                      </Typography>
+                    </Stack>
+
+                    <LinearProgress
+                      variant="determinate"
+                      value={percentage}
+                      sx={{
+                        height: 8,
+                        borderRadius: 5,
+                        backgroundColor: "#EDF1F6",
+                        "& .MuiLinearProgress-bar": {
+                          backgroundColor: item.color,
+                          borderRadius: 5,
+                        },
+                      }}
+                    />
+                  </Box>
+                );
+              })}
+            </Paper>
+
+            <Paper
+              elevation={0}
+              sx={{
+                p: 2.5,
+                border: `1px solid ${C.border}`,
+                borderRadius: 3,
+              }}
+            >
+              <Stack
+                direction="row"
+                alignItems="center"
+                spacing={1}
                 sx={{ mb: 2 }}
               >
-                <Box
-                  sx={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    width: 40,
-                    height: 40,
-                    flexShrink: 0,
-                    borderRadius: 2,
-                    color: COLORS.orange,
-                    backgroundColor: "#FFF5E8",
-                  }}
-                >
-                  <BoltOutlinedIcon />
-                </Box>
-
-                <Box sx={{ minWidth: 0 }}>
-                  <Typography
-                    sx={{
-                      color: COLORS.navy,
-                      fontWeight: 700,
-                      fontSize: "1rem",
-                      lineHeight: 1.4,
-                    }}
-                  >
+                <BoltOutlinedIcon sx={{ color: C.orange }} />
+                <Box>
+                  <Typography sx={{ color: C.navy, fontWeight: 800 }}>
                     Quick Actions
                   </Typography>
-                  <Typography variant="caption" sx={{ color: COLORS.muted }}>
-                    Common tasks
+                  <Typography sx={{ color: C.muted, fontSize: 11 }}>
+                    Common school tasks
                   </Typography>
                 </Box>
               </Stack>
@@ -890,18 +667,134 @@ function Dashboard() {
             </Paper>
           </Box>
 
-          {/* FOOTER */}
-
-          <Box
+          <Paper
+            elevation={0}
             sx={{
-              display: "flex",
-              justifyContent: "center",
-              mt: 3,
-              pb: 1,
-              textAlign: "center",
+              border: `1px solid ${C.border}`,
+              borderRadius: 3,
+              overflow: "hidden",
+              backgroundColor: C.white,
             }}
           >
-            <Typography variant="caption" sx={{ color: COLORS.muted }}>
+            <Box
+              sx={{
+                p: 2.5,
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                gap: 2,
+              }}
+            >
+              <Box>
+                <Typography sx={{ color: C.navy, fontWeight: 800 }}>
+                  Today's Lessons
+                </Typography>
+                <Typography sx={{ color: C.muted, fontSize: 11, mt: 0.4 }}>
+                  Scheduled driving sessions · {today}
+                </Typography>
+              </Box>
+
+              <Chip
+                label={`${todaysLessons.length} lessons`}
+                size="small"
+                sx={{
+                  color: C.blue,
+                  backgroundColor: "#EDF3FF",
+                  fontWeight: 700,
+                }}
+              />
+            </Box>
+
+            <Divider sx={{ borderColor: C.border }} />
+
+            <Box sx={{ overflowX: "auto" }}>
+              <Table
+                size="medium"
+                sx={{
+                  minWidth: 650,
+                  "& .MuiTableCell-root": {
+                    borderColor: C.border,
+                    px: 2.5,
+                    py: 1.7,
+                  },
+                }}
+              >
+                <TableHead>
+                  <TableRow sx={{ backgroundColor: "#F8FAFD" }}>
+                    {[
+                      "Time",
+                      "Student",
+                      "Instructor",
+                      "Vehicle",
+                      "Status",
+                    ].map((heading) => (
+                      <TableCell key={heading}>
+                        <Typography
+                          sx={{
+                            color: C.muted,
+                            fontSize: 11,
+                            fontWeight: 800,
+                            textTransform: "uppercase",
+                          }}
+                        >
+                          {heading}
+                        </Typography>
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                </TableHead>
+
+                <TableBody>
+                  {todaysLessons.length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={5} align="center" sx={{ py: 6 }}>
+                        <CalendarMonthOutlinedIcon
+                          sx={{ fontSize: 35, color: "#AAB4C2", mb: 1 }}
+                        />
+                        <Typography sx={{ color: C.text, fontWeight: 700 }}>
+                          No lessons scheduled
+                        </Typography>
+                        <Typography
+                          sx={{ color: C.muted, fontSize: 12, mt: 0.5 }}
+                        >
+                          Today's lessons will appear here.
+                        </Typography>
+                      </TableCell>
+                    </TableRow>
+                  ) : (
+                    todaysLessons.map((lesson, index) => (
+                      <TableRow
+                        key={`${lesson.student}-${lesson.lesson_time}-${index}`}
+                        hover
+                      >
+                        <TableCell>
+                          <Typography
+                            sx={{ color: C.navy, fontWeight: 700, fontSize: 13 }}
+                          >
+                            {lesson.lesson_time || "-"}
+                          </Typography>
+                        </TableCell>
+                        <TableCell>{lesson.student || "-"}</TableCell>
+                        <TableCell>{lesson.instructor || "-"}</TableCell>
+                        <TableCell>{lesson.vehicle || "-"}</TableCell>
+                        <TableCell>
+                          <Chip
+                            label={lesson.status || "Unknown"}
+                            color={getStatusColor(lesson.status)}
+                            size="small"
+                            variant="outlined"
+                          />
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  )}
+                </TableBody>
+              </Table>
+            </Box>
+          </Paper>
+
+          <Box sx={{ textAlign: "center", py: 3 }}>
+            <Typography sx={{ color: C.muted, fontSize: 11 }}>
               DrivePro-SA · Driving School Management
             </Typography>
           </Box>

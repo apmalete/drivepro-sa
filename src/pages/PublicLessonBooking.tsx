@@ -1,4 +1,4 @@
-
+﻿
 import { useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 import axios from "axios";
@@ -720,7 +720,7 @@ export default function PublicLessonBooking() {
                       key={pkg.package_id}
                       value={String(pkg.package_id)}
                     >
-                      {pkg.package_name} ({pkg.lesson_count} lessons) —{" "}
+                      {pkg.package_name} ({pkg.lesson_count} lessons) {" "}
                       {formatPrice(pkg.total_price)}
                     </option>
                   ))}
@@ -752,7 +752,7 @@ export default function PublicLessonBooking() {
 
                 <p style={durationStyle}>
                   {selectedPackage.lesson_count} lessons
-                  {" · "}
+                  {" Â· "}
                   {selectedPackage.duration} minutes per lesson
                 </p>
 
@@ -1168,3 +1168,4 @@ const disclaimerStyle: React.CSSProperties = {
   fontSize: 13,
   lineHeight: 1.5,
 };
+

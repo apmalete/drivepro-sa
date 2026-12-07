@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 
 import {
   Dialog,
@@ -977,11 +977,11 @@ export default function UserForm({
                     }
 
                     {instructor.phone
-                      ? ` — ${instructor.phone}`
+                      ? `  ${instructor.phone}`
                       : ""}
 
                     {instructor.licence
-                      ? ` — ${instructor.licence}`
+                      ? `  ${instructor.licence}`
                       : ""}
                   </MenuItem>
                 )
@@ -1050,14 +1050,14 @@ export default function UserForm({
                       student.fullname
                     }
 
-                    {" — "}
+                    {"  "}
 
                     {
                       student.studentNo
                     }
 
                     {student.phone
-                      ? ` — ${student.phone}`
+                      ? `  ${student.phone}`
                       : ""}
                   </MenuItem>
                 )

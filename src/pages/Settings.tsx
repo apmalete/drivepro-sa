@@ -1,4 +1,4 @@
-
+﻿
 import { useEffect, useState } from "react";
 import {
   Alert,
@@ -11,7 +11,6 @@ import {
   Divider,
   FormControlLabel,
   Grid,
-  IconButton,
   MenuItem,
   TextField,
   Typography,
@@ -758,12 +757,14 @@ export default function Settings() {
   return (
     <Box
       sx={{
-        p: 3,
+        p: { xs: 2, md: 3 },
+        width: "100%",
         maxWidth: "1200px",
         mx: "auto",
+        boxSizing: "border-box",
       }}
     >
-      <Card sx={{ mb: 3 }}>
+      <Card sx={{ mb: 3, borderRadius: 3 }}>
         <CardContent>
           <Typography variant="h4" fontWeight="bold">
             ⚙️ Settings
@@ -792,7 +793,7 @@ export default function Settings() {
       ================================================= */}
 
       {isSystemAdministrator && (
-        <Card sx={{ mb: 3 }}>
+        <Card sx={{ mb: 3, borderRadius: 3 }}>
           <CardContent>
             <Typography variant="h6" fontWeight="bold">
               Main DrivePro-SA Logo
@@ -901,7 +902,7 @@ export default function Settings() {
       ================================================= */}
 
       {!isSystemAdministrator && (
-        <Card sx={{ mb: 3 }}>
+        <Card sx={{ mb: 3, borderRadius: 3 }}>
           <CardContent>
             <Typography variant="h6" fontWeight="bold">
               My Driving School Logo
@@ -1092,10 +1093,10 @@ export default function Settings() {
           SCHOOL INFORMATION
       ================================================= */}
 
-      <Card sx={{ mb: 3 }}>
+      <Card sx={{ mb: 3, borderRadius: 3 }}>
         <CardContent>
           <Typography variant="h6" fontWeight="bold" sx={{ mb: 2 }}>
-            🏫 Driving School Information
+            Driving School Information
           </Typography>
 
           <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
@@ -1170,10 +1171,10 @@ export default function Settings() {
           DEFAULT LESSON SETTINGS
       ================================================= */}
 
-      <Card sx={{ mb: 3 }}>
+      <Card sx={{ mb: 3, borderRadius: 3 }}>
         <CardContent>
           <Typography variant="h6" fontWeight="bold" sx={{ mb: 2 }}>
-            🚗 Default Lesson Settings
+            Default Lesson Settings
           </Typography>
 
           <Typography color="text.secondary" sx={{ mb: 3 }}>
@@ -1226,10 +1227,10 @@ export default function Settings() {
           LESSON AND SERVICE PRICES
       ================================================= */}
 
-      <Card sx={{ mb: 3 }}>
+      <Card sx={{ mb: 3, borderRadius: 3 }}>
         <CardContent>
           <Typography variant="h6" fontWeight="bold" sx={{ mb: 1 }}>
-            💰 Lesson and Service Prices
+            Lesson and Service Prices
           </Typography>
 
           <Typography color="text.secondary" sx={{ mb: 3 }}>
@@ -1241,7 +1242,7 @@ export default function Settings() {
           <Grid container spacing={2}>
             {lessonPackages.map((item) => (
               <Grid key={item.code} size={{ xs: 12, md: 6 }}>
-                <Card variant="outlined" sx={{ height: "100%" }}>
+                <Card variant="outlined" sx={{ height: "100%", borderRadius: 2 }}>
                   <CardContent>
                     <Typography fontWeight="bold" sx={{ mb: 2 }}>
                       {item.name}
@@ -1303,24 +1304,23 @@ export default function Settings() {
       </Card>
 
       {/* =================================================
-          PACKAGE BUILDER
+          REDESIGNED DRIVING LESSON PACKAGE BUILDER
       ================================================= */}
 
-      <Card sx={{ mb: 3 }}>
-        <CardContent>
-          <Typography variant="h6" fontWeight="bold" sx={{ mb: 1 }}>
-            📦 Driving Lesson Package Builder
+      <Card sx={{ mb: 3, borderRadius: 3 }}>
+        <CardContent sx={{ p: { xs: 2, md: 3 } }}>
+          <Typography variant="h5" fontWeight="bold" sx={{ mb: 1 }}>
+            Driving Lesson Package Builder
           </Typography>
 
-          <Typography color="text.secondary" sx={{ mb: 2 }}>
-            Create separate Code 8, Code 10 and Code 14 packages. Each school sets its own package name and price.
+          <Typography color="text.secondary" sx={{ mb: 3 }}>
+            Create and manage lesson packages for different vehicle licence
+            codes. Set your own package names, lesson quantities and prices.
           </Typography>
 
           <Alert severity="info" sx={{ mb: 3 }}>
-            Choose the correct vehicle code when adding a package. You can include extra services or leave them unchecked for lessons only.
+            Select the correct vehicle code for each package. Extra services are optional.
           </Alert>
-
-          <Divider sx={{ mb: 3 }} />
 
           {lessonPackages.map((service) => {
             const packages = fixedPackages
@@ -1331,20 +1331,36 @@ export default function Settings() {
               .filter((item) => item.service_code === service.code);
 
             return (
-              <Box key={service.code} sx={{ mb: 4 }}>
+              <Box
+                key={service.code}
+                sx={{
+                  mb: 4,
+                  p: { xs: 2, md: 3 },
+                  border: "1px solid",
+                  borderColor: "divider",
+                  borderRadius: 3,
+                  backgroundColor: "background.paper",
+                }}
+              >
                 <Box
                   sx={{
                     display: "flex",
-                    alignItems: "center",
                     justifyContent: "space-between",
+                    alignItems: { xs: "flex-start", md: "center" },
+                    flexDirection: { xs: "column", md: "row" },
                     gap: 2,
-                    flexWrap: "wrap",
-                    mb: 2,
+                    mb: 3,
                   }}
                 >
-                  <Typography variant="subtitle1" fontWeight="bold">
-                    {service.name}
-                  </Typography>
+                  <Box>
+                    <Typography variant="h6" fontWeight="bold">
+                      {service.name}
+                    </Typography>
+
+                    <Typography variant="body2" color="text.secondary">
+                      {packages.length} package(s) created
+                    </Typography>
+                  </Box>
 
                   <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}>
                     {vehicleOptions.map((vehicle) => (
@@ -1357,16 +1373,31 @@ export default function Settings() {
                           addFixedPackage(service.code, vehicle.value)
                         }
                       >
-                        Add {vehicle.label}
+                        {vehicle.label}
                       </Button>
                     ))}
                   </Box>
                 </Box>
 
                 {packages.length === 0 ? (
-                  <Typography color="text.secondary">
-                    No packages created. This is optional.
-                  </Typography>
+                  <Box
+                    sx={{
+                      p: 3,
+                      textAlign: "center",
+                      border: "1px dashed",
+                      borderColor: "divider",
+                      borderRadius: 2,
+                      backgroundColor: "action.hover",
+                    }}
+                  >
+                    <Typography color="text.secondary">
+                      No packages created yet.
+                    </Typography>
+
+                    <Typography variant="body2" color="text.secondary">
+                      Use the buttons above to create a Code 8, Code 10 or Code 14 package.
+                    </Typography>
+                  </Box>
                 ) : (
                   <Grid container spacing={2}>
                     {packages.map((item) => (
@@ -1374,17 +1405,48 @@ export default function Settings() {
                         key={`${service.code}-${item.originalIndex}`}
                         size={{ xs: 12 }}
                       >
-                        <Card variant="outlined">
-                          <CardContent>
-                            <Grid
-                              container
-                              spacing={2}
-                              alignItems="center"
+                        <Card
+                          variant="outlined"
+                          sx={{
+                            borderRadius: 2,
+                            overflow: "hidden",
+                          }}
+                        >
+                          <Box
+                            sx={{
+                              px: 2,
+                              py: 1.5,
+                              backgroundColor: "action.hover",
+                              display: "flex",
+                              justifyContent: "space-between",
+                              alignItems: "center",
+                              gap: 1,
+                              flexWrap: "wrap",
+                            }}
+                          >
+                            <Typography fontWeight="bold">
+                              {item.package_name}
+                            </Typography>
+
+                            <Button
+                              color="error"
+                              variant="outlined"
+                              size="small"
+                              startIcon={<DeleteIcon />}
+                              onClick={() =>
+                                removeFixedPackage(item.originalIndex)
+                              }
                             >
+                              Remove Package
+                            </Button>
+                          </Box>
+
+                          <CardContent>
+                            <Grid container spacing={2}>
                               <Grid size={{ xs: 12, md: 6 }}>
                                 <TextField
                                   fullWidth
-                                  label="Package name"
+                                  label="Package Name"
                                   value={item.package_name}
                                   onChange={(e) =>
                                     handleFixedPackageChange(
@@ -1396,11 +1458,11 @@ export default function Settings() {
                                 />
                               </Grid>
 
-                              <Grid size={{ xs: 12, md: 3 }}>
+                              <Grid size={{ xs: 12, sm: 6, md: 3 }}>
                                 <TextField
                                   fullWidth
                                   select
-                                  label="Vehicle licence code"
+                                  label="Vehicle Licence Code"
                                   value={item.vehicle_code}
                                   onChange={(e) =>
                                     handleFixedPackageChange(
@@ -1421,11 +1483,11 @@ export default function Settings() {
                                 </TextField>
                               </Grid>
 
-                              <Grid size={{ xs: 12, md: 3 }}>
+                              <Grid size={{ xs: 12, sm: 6, md: 3 }}>
                                 <TextField
                                   fullWidth
                                   select
-                                  label="Number of lessons"
+                                  label="Number of Lessons"
                                   value={item.lesson_count}
                                   onChange={(e) =>
                                     handleFixedPackageChange(
@@ -1437,23 +1499,25 @@ export default function Settings() {
                                 >
                                   {[5, 10, 15].map((count) => (
                                     <MenuItem key={count} value={count}>
-                                      {count} lessons
+                                      {count} Lessons
                                     </MenuItem>
                                   ))}
 
-                                  {[5, 10, 15].includes(
-                                    item.lesson_count
-                                  ) ? null : (
-                                    <MenuItem value={item.lesson_count}>
-                                      {item.lesson_count} lessons (existing package)
-                                    </MenuItem>
-                                  )}
+                                  {[5, 10, 15].includes(item.lesson_count)
+                                    ? null
+                                    : (
+                                      <MenuItem value={item.lesson_count}>
+                                        {item.lesson_count} Lessons (Existing)
+                                      </MenuItem>
+                                    )}
                                 </TextField>
                               </Grid>
 
                               <Grid size={{ xs: 12 }}>
+                                <Divider sx={{ my: 1 }} />
+
                                 <Typography fontWeight="bold" sx={{ mb: 1 }}>
-                                  Included services (optional)
+                                  Included Services
                                 </Typography>
 
                                 <Grid container spacing={1}>
@@ -1484,11 +1548,11 @@ export default function Settings() {
                                 </Grid>
                               </Grid>
 
-                              <Grid size={{ xs: 12, md: 5 }}>
+                              <Grid size={{ xs: 12, md: 6 }}>
                                 <TextField
                                   fullWidth
                                   type="number"
-                                  label="Total package price (R)"
+                                  label="Total Package Price (R)"
                                   value={item.total_price}
                                   onChange={(e) =>
                                     handleFixedPackageChange(
@@ -1510,22 +1574,25 @@ export default function Settings() {
                               </Grid>
 
                               <Grid
-                                size={{ xs: 12, md: 7 }}
+                                size={{ xs: 12, md: 6 }}
                                 sx={{
                                   display: "flex",
-                                  justifyContent: "flex-end",
                                   alignItems: "center",
+                                  justifyContent: {
+                                    xs: "flex-start",
+                                    md: "flex-end",
+                                  },
                                 }}
                               >
-                                <IconButton
-                                  color="error"
-                                  aria-label="Remove package"
-                                  onClick={() =>
-                                    removeFixedPackage(item.originalIndex)
-                                  }
+                                <Typography
+                                  variant="body2"
+                                  color="text.secondary"
                                 >
-                                  <DeleteIcon />
-                                </IconButton>
+                                  {item.lesson_count} lessons ·{" "}
+                                  {vehicleOptions.find(
+                                    (v) => v.value === item.vehicle_code
+                                  )?.label || "Vehicle not selected"}
+                                </Typography>
                               </Grid>
                             </Grid>
                           </CardContent>
@@ -1534,8 +1601,6 @@ export default function Settings() {
                     ))}
                   </Grid>
                 )}
-
-                <Divider sx={{ mt: 3 }} />
               </Box>
             );
           })}

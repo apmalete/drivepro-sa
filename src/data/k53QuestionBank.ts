@@ -1,4 +1,4 @@
-export type Question = {
+﻿export type Question = {
   id: number;
   section: string;
   question: string;
@@ -3910,3 +3910,4 @@ export const QUESTION_BANK: Question[] = [
     "explanation": "A clear view is essential for safe driving."
   }
 ];
+

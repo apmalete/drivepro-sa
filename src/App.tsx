@@ -1,4 +1,4 @@
-
+﻿
 import type { ReactNode } from "react";
 import {
   Routes,
@@ -9,6 +9,7 @@ import {
 import Settings from "./pages/Settings";
 import LearnerLicenceTest from "./pages/LearnerLicenceTest";
 import Sidebar from "./Components/Sidebar";
+import Header from "./Components/Header";
 
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
@@ -24,6 +25,7 @@ import Payments from "./pages/Payments";
 import Reports from "./pages/Reports";
 import Schools from "./pages/Schools";
 import PublicLessonBooking from "./pages/PublicLessonBooking";
+import PrivacyPolicy from "./pages/PrivacyPolicy";
 
 import StudentDashboard from "./pages/StudentDashboard";
 import StudentLessons from "./pages/StudentLessons";
@@ -46,6 +48,10 @@ interface CurrentUser {
   [key: string]: unknown;
 }
 
+// ==========================================
+// CURRENT USER
+// ==========================================
+
 const getCurrentUser = (): CurrentUser | null => {
   const storedUser = localStorage.getItem("user");
 
@@ -66,10 +72,71 @@ const isLoggedIn = (): boolean =>
   localStorage.getItem("loggedIn") === "true" &&
   getCurrentUser() !== null;
 
-function ProtectedRoute({ children }: { children: ReactNode }) {
-  if (!isLoggedIn()) return <Navigate to="/" replace />;
+// ==========================================
+// SHARED APPLICATION LAYOUT
+// ==========================================
+
+function AppLayout({
+  children,
+  title,
+}: {
+  children: ReactNode;
+  title: string;
+}) {
+  return (
+    <div
+      style={{
+        display: "flex",
+        minHeight: "100vh",
+        width: "100%",
+        background: "#F5F7FB",
+      }}
+    >
+      <Sidebar />
+
+      <div
+        style={{
+          flex: 1,
+          minWidth: 0,
+          minHeight: "100vh",
+          display: "flex",
+          flexDirection: "column",
+        }}
+      >
+        <Header title={title} />
+
+        <main
+          style={{
+            flex: 1,
+            minWidth: 0,
+          }}
+        >
+          {children}
+        </main>
+      </div>
+    </div>
+  );
+}
+
+// ==========================================
+// PROTECTED ROUTES
+// ==========================================
+
+function ProtectedRoute({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  if (!isLoggedIn()) {
+    return <Navigate to="/" replace />;
+  }
+
   return <>{children}</>;
 }
+
+// ==========================================
+// ROLE PERMISSIONS
+// ==========================================
 
 function RoleRoute({
   allowedRoles,
@@ -80,25 +147,42 @@ function RoleRoute({
 }) {
   const user = getCurrentUser();
 
-  if (localStorage.getItem("loggedIn") !== "true" || !user) {
+  if (
+    localStorage.getItem("loggedIn") !== "true" ||
+    !user
+  ) {
     return <Navigate to="/" replace />;
   }
 
   const currentRole = getUserRole(user.role);
 
   const hasPermission = allowedRoles.some(
-    (allowedRole) => getUserRole(allowedRole) === currentRole
+    (allowedRole) =>
+      getUserRole(allowedRole) === currentRole
   );
 
-  if (!hasPermission) return <Navigate to="/dashboard" replace />;
+  if (!hasPermission) {
+    return <Navigate to="/dashboard" replace />;
+  }
 
   return <>{children}</>;
 }
 
-function StudentRoute({ children }: { children: ReactNode }) {
+// ==========================================
+// STUDENT ROUTE
+// ==========================================
+
+function StudentRoute({
+  children,
+}: {
+  children: ReactNode;
+}) {
   const user = getCurrentUser();
 
-  if (localStorage.getItem("loggedIn") !== "true" || !user) {
+  if (
+    localStorage.getItem("loggedIn") !== "true" ||
+    !user
+  ) {
     return <Navigate to="/" replace />;
   }
 
@@ -109,175 +193,377 @@ function StudentRoute({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }
 
-function StudentLayout({ children }: { children: ReactNode }) {
-  return (
-    <div
-      style={{
-        display: "flex",
-        minHeight: "100vh",
-        width: "100%",
-        background: "#f5f7fb",
-      }}
-    >
-      <Sidebar />
-      <main style={{ flex: 1, minWidth: 0, minHeight: "100vh" }}>
-        {children}
-      </main>
-    </div>
-  );
-}
+// ==========================================
+// APPLICATION ROUTES
+// ==========================================
 
 export default function App() {
   return (
     <Routes>
-      <Route path="/" element={<Login />} />
+      {/* LOGIN */}
 
-      <Route path="/dashboard" element={
-        <ProtectedRoute><Dashboard /></ProtectedRoute>
-      } />
+      <Route
+        path="/"
+        element={<Login />}
+      />
 
-      <Route path="/student-dashboard" element={
-        <StudentRoute><StudentLayout><StudentDashboard /></StudentLayout></StudentRoute>
-      } />
+      {/* MAIN DASHBOARD
+          Dashboard already has its own Sidebar and Header.
+      */}
 
-      <Route path="/student-lessons" element={
-        <StudentRoute><StudentLayout><StudentLessons /></StudentLayout></StudentRoute>
-      } />
+      <Route
+        path="/dashboard"
+        element={
+          <ProtectedRoute>
+            <Dashboard />
+          </ProtectedRoute>
+        }
+      />
 
-      <Route path="/student-test-bookings" element={
-        <StudentRoute><StudentLayout><StudentTestBookings /></StudentLayout></StudentRoute>
-      } />
+      {/* STUDENT PAGES */}
 
-      <Route path="/student-profile" element={
-        <StudentRoute><StudentLayout><StudentProfile /></StudentLayout></StudentRoute>
-      } />
+      <Route
+        path="/student-dashboard"
+        element={
+          <StudentRoute>
+            <AppLayout title="Student Dashboard">
+              <StudentDashboard />
+            </AppLayout>
+          </StudentRoute>
+        }
+      />
 
-      <Route path="/student-payments" element={
-        <StudentRoute><StudentLayout><StudentPayments /></StudentLayout></StudentRoute>
-      } />
+      <Route
+        path="/student-lessons"
+        element={
+          <StudentRoute>
+            <AppLayout title="My Lessons">
+              <StudentLessons />
+            </AppLayout>
+          </StudentRoute>
+        }
+      />
 
-      <Route path="/student-progress" element={
-        <RoleRoute allowedRoles={[
-          "System Administrator", "Administrator", "Admin",
-          "Instructor", "Receptionist"
-        ]}>
-          <StudentProgress />
-        </RoleRoute>
-      } />
+      <Route
+        path="/student-test-bookings"
+        element={
+          <StudentRoute>
+            <AppLayout title="My Test Bookings">
+              <StudentTestBookings />
+            </AppLayout>
+          </StudentRoute>
+        }
+      />
 
-      <Route path="/students" element={
-        <RoleRoute allowedRoles={[
-          "System Administrator", "Administrator", "Admin",
-          "Receptionist", "Instructor"
-        ]}>
-          <Students />
-        </RoleRoute>
-      } />
+      <Route
+        path="/student-profile"
+        element={
+          <StudentRoute>
+            <AppLayout title="My Profile">
+              <StudentProfile />
+            </AppLayout>
+          </StudentRoute>
+        }
+      />
 
-      <Route path="/lessons" element={
-        <RoleRoute allowedRoles={[
-          "System Administrator", "Administrator", "Admin",
-          "Receptionist", "Instructor"
-        ]}>
-          <Lessons />
-        </RoleRoute>
-      } />
+      <Route
+        path="/student-payments"
+        element={
+          <StudentRoute>
+            <AppLayout title="My Payments">
+              <StudentPayments />
+            </AppLayout>
+          </StudentRoute>
+        }
+      />
 
-      <Route path="/lesson-booking-requests" element={
-        <RoleRoute allowedRoles={[
-          "System Administrator", "Administrator", "Admin",
-          "Receptionist"
-        ]}>
-          <LessonBookingRequests />
-        </RoleRoute>
-      } />
+      {/* STUDENT PROGRESS */}
 
-      <Route path="/test-bookings" element={
-        <RoleRoute allowedRoles={[
-          "System Administrator", "Administrator", "Admin",
-          "Receptionist", "Instructor"
-        ]}>
-          <TestBookings />
-        </RoleRoute>
-      } />
+      <Route
+        path="/student-progress"
+        element={
+          <RoleRoute
+            allowedRoles={[
+              "System Administrator",
+              "Administrator",
+              "Admin",
+              "Instructor",
+              "Receptionist",
+            ]}
+          >
+            <AppLayout title="Student Progress">
+              <StudentProgress />
+            </AppLayout>
+          </RoleRoute>
+        }
+      />
 
-      <Route path="/instructors" element={
-        <RoleRoute allowedRoles={[
-          "System Administrator", "Administrator", "Admin",
-          "Receptionist"
-        ]}>
-          <Instructors />
-        </RoleRoute>
-      } />
+      {/* STUDENTS */}
 
-      <Route path="/vehicles" element={
-        <RoleRoute allowedRoles={[
-          "System Administrator", "Administrator", "Admin",
-          "Receptionist", "Instructor"
-        ]}>
-          <Vehicles />
-        </RoleRoute>
-      } />
+      <Route
+        path="/students"
+        element={
+          <RoleRoute
+            allowedRoles={[
+              "System Administrator",
+              "Administrator",
+              "Admin",
+              "Receptionist",
+              "Instructor",
+            ]}
+          >
+            <AppLayout title="Student Management">
+              <Students />
+            </AppLayout>
+          </RoleRoute>
+        }
+      />
 
-      <Route path="/users" element={
-        <RoleRoute allowedRoles={[
-          "System Administrator", "Administrator", "Admin"
-        ]}>
-          <Users />
-        </RoleRoute>
-      } />
+      {/* LESSON BOOKINGS */}
 
-      <Route path="/payments" element={
-        <RoleRoute allowedRoles={[
-          "System Administrator", "Administrator", "Admin",
-          "Receptionist"
-        ]}>
-          <Payments />
-        </RoleRoute>
-      } />
+      <Route
+        path="/lessons"
+        element={
+          <RoleRoute
+            allowedRoles={[
+              "System Administrator",
+              "Administrator",
+              "Admin",
+              "Receptionist",
+              "Instructor",
+            ]}
+          >
+            <AppLayout title="Lesson Bookings">
+              <Lessons />
+            </AppLayout>
+          </RoleRoute>
+        }
+      />
 
-      <Route path="/reports" element={
-        <RoleRoute allowedRoles={[
-          "System Administrator", "Administrator", "Admin",
-          "Receptionist"
-        ]}>
-          <Reports />
-        </RoleRoute>
-      } />
+      {/* PUBLIC LESSON REQUESTS */}
 
-      <Route path="/schools" element={
-        <RoleRoute allowedRoles={["System Administrator"]}>
-          <Schools />
-        </RoleRoute>
-      } />
+      <Route
+        path="/lesson-booking-requests"
+        element={
+          <RoleRoute
+            allowedRoles={[
+              "System Administrator",
+              "Administrator",
+              "Admin",
+              "Receptionist",
+            ]}
+          >
+            <AppLayout title="Public Lesson Requests">
+              <LessonBookingRequests />
+            </AppLayout>
+          </RoleRoute>
+        }
+      />
 
-      <Route path="/settings" element={
-        <RoleRoute allowedRoles={[
-          "System Administrator", "Administrator", "Admin"
-        ]}>
-          <Settings />
-        </RoleRoute>
-      } />
+      {/* TEST BOOKINGS */}
 
-      <Route path="/learner-licence-test" element={
-        <RoleRoute allowedRoles={[
-          "System Administrator", "Administrator", "Admin",
-          "Instructor", "Receptionist", "Student"
-        ]}>
-          <LearnerLicenceTest />
-        </RoleRoute>
-      } />
+      <Route
+        path="/test-bookings"
+        element={
+          <RoleRoute
+            allowedRoles={[
+              "System Administrator",
+              "Administrator",
+              "Admin",
+              "Receptionist",
+              "Instructor",
+            ]}
+          >
+            <AppLayout title="Test Bookings">
+              <TestBookings />
+            </AppLayout>
+          </RoleRoute>
+        }
+      />
+
+      {/* INSTRUCTORS */}
+
+      <Route
+        path="/instructors"
+        element={
+          <RoleRoute
+            allowedRoles={[
+              "System Administrator",
+              "Administrator",
+              "Admin",
+              "Receptionist",
+            ]}
+          >
+            <AppLayout title="Instructor Management">
+              <Instructors />
+            </AppLayout>
+          </RoleRoute>
+        }
+      />
+
+      {/* VEHICLES */}
+
+      <Route
+        path="/vehicles"
+        element={
+          <RoleRoute
+            allowedRoles={[
+              "System Administrator",
+              "Administrator",
+              "Admin",
+              "Receptionist",
+              "Instructor",
+            ]}
+          >
+            <AppLayout title="Vehicle Management">
+              <Vehicles />
+            </AppLayout>
+          </RoleRoute>
+        }
+      />
+
+      {/* USERS */}
+
+      <Route
+        path="/users"
+        element={
+          <RoleRoute
+            allowedRoles={[
+              "System Administrator",
+              "Administrator",
+              "Admin",
+            ]}
+          >
+            <AppLayout title="User Management">
+              <Users />
+            </AppLayout>
+          </RoleRoute>
+        }
+      />
+
+      {/* PAYMENTS */}
+
+      <Route
+        path="/payments"
+        element={
+          <RoleRoute
+            allowedRoles={[
+              "System Administrator",
+              "Administrator",
+              "Admin",
+              "Receptionist",
+            ]}
+          >
+            <AppLayout title="Payments">
+              <Payments />
+            </AppLayout>
+          </RoleRoute>
+        }
+      />
+
+      {/* REPORTS */}
+
+      <Route
+        path="/reports"
+        element={
+          <RoleRoute
+            allowedRoles={[
+              "System Administrator",
+              "Administrator",
+              "Admin",
+              "Receptionist",
+            ]}
+          >
+            <AppLayout title="Reports">
+              <Reports />
+            </AppLayout>
+          </RoleRoute>
+        }
+      />
+
+      {/* SCHOOLS */}
+
+      <Route
+        path="/schools"
+        element={
+          <RoleRoute
+            allowedRoles={["System Administrator"]}
+          >
+            <AppLayout title="School Management">
+              <Schools />
+            </AppLayout>
+          </RoleRoute>
+        }
+      />
+
+      {/* SETTINGS */}
+
+      <Route
+        path="/settings"
+        element={
+          <RoleRoute
+            allowedRoles={[
+              "System Administrator",
+              "Administrator",
+              "Admin",
+            ]}
+          >
+            <AppLayout title="Settings">
+              <Settings />
+            </AppLayout>
+          </RoleRoute>
+        }
+      />
+
+      {/* LEARNER LICENCE TEST */}
+
+      <Route
+        path="/learner-licence-test"
+        element={
+          <RoleRoute
+            allowedRoles={[
+              "System Administrator",
+              "Administrator",
+              "Admin",
+              "Instructor",
+              "Receptionist",
+              "Student",
+            ]}
+          >
+            <AppLayout title="Learner Licence Practice">
+              <LearnerLicenceTest />
+            </AppLayout>
+          </RoleRoute>
+        }
+      />
+
+      {/* PUBLIC PRIVACY POLICY */}
+
+      <Route
+        path="/privacy-policy"
+        element={<PrivacyPolicy />}
+      />
 
       {/* PUBLIC BOOKING: ALL SCHOOLS */}
+
       <Route
         path="/book-lesson"
         element={<PublicLessonBooking />}
       />
 
       {/* PUBLIC BOOKING: ONE SPECIFIC SCHOOL */}
-      <Route path="/book-lesson/:bookingCode" element={<PublicLessonBooking />} />
 
-      <Route path="*" element={<Navigate to="/" replace />} />
+      <Route
+        path="/book-lesson/:bookingCode"
+        element={<PublicLessonBooking />}
+      />
+
+      {/* FALLBACK */}
+
+      <Route
+        path="*"
+        element={<Navigate to="/" replace />}
+      />
     </Routes>
   );
 }

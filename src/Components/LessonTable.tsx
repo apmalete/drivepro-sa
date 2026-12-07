@@ -1,3 +1,4 @@
+﻿
 import {
   Table,
   TableHead,
@@ -10,10 +11,6 @@ import {
   Typography,
 } from "@mui/material";
 
-// ==========================================
-// LESSON TYPE
-// ==========================================
-
 type Lesson = {
   id?: number;
   student: string;
@@ -24,19 +21,11 @@ type Lesson = {
   status: string;
 };
 
-// ==========================================
-// PROPS
-// ==========================================
-
 type LessonTableProps = {
   lessons: Lesson[];
   onEdit: (id: number) => void;
   onDelete: (id: number) => void;
 };
-
-// ==========================================
-// LESSON TABLE
-// ==========================================
 
 function LessonTable({
   lessons,
@@ -49,108 +38,40 @@ function LessonTable({
       sx={{
         width: "100%",
         overflowX: "auto",
+        borderRadius: 3,
       }}
     >
       <Table>
-        {/* =====================================
-            TABLE HEADER
-        ====================================== */}
-
         <TableHead>
           <TableRow>
-            <TableCell>
-              <strong>Student</strong>
-            </TableCell>
-
-            <TableCell>
-              <strong>Instructor</strong>
-            </TableCell>
-
-            <TableCell>
-              <strong>Vehicle</strong>
-            </TableCell>
-
-            <TableCell>
-              <strong>Date</strong>
-            </TableCell>
-
-            <TableCell>
-              <strong>Time</strong>
-            </TableCell>
-
-            <TableCell>
-              <strong>Status</strong>
-            </TableCell>
-
-            <TableCell align="center">
-              <strong>Actions</strong>
-            </TableCell>
+            <TableCell><strong>Student</strong></TableCell>
+            <TableCell><strong>Instructor</strong></TableCell>
+            <TableCell><strong>Vehicle</strong></TableCell>
+            <TableCell><strong>Date</strong></TableCell>
+            <TableCell><strong>Time</strong></TableCell>
+            <TableCell><strong>Status</strong></TableCell>
+            <TableCell align="center"><strong>Actions</strong></TableCell>
           </TableRow>
         </TableHead>
-
-        {/* =====================================
-            TABLE BODY
-        ====================================== */}
 
         <TableBody>
           {lessons.length === 0 ? (
             <TableRow>
-              <TableCell
-                colSpan={7}
-                align="center"
-              >
-                <Typography
-                  sx={{
-                    py: 3,
-                  }}
-                >
-                  📅 No lessons found.
+              <TableCell colSpan={7} align="center">
+                <Typography sx={{ py: 3 }}>
+                  No lessons found.
                 </Typography>
               </TableCell>
             </TableRow>
           ) : (
             lessons.map((lesson) => (
-              <TableRow
-                key={lesson.id}
-                hover
-              >
-                {/* STUDENT */}
-
-                <TableCell>
-                  {lesson.student}
-                </TableCell>
-
-                {/* INSTRUCTOR */}
-
-                <TableCell>
-                  {lesson.instructor}
-                </TableCell>
-
-                {/* VEHICLE */}
-
-                <TableCell>
-                  {lesson.vehicle}
-                </TableCell>
-
-                {/* DATE */}
-
-                <TableCell>
-                  {lesson.lesson_date}
-                </TableCell>
-
-                {/* TIME */}
-
-                <TableCell>
-                  {lesson.lesson_time}
-                </TableCell>
-
-                {/* STATUS */}
-
-                <TableCell>
-                  {lesson.status}
-                </TableCell>
-
-                {/* ACTIONS */}
+              <TableRow key={lesson.id} hover>
+                <TableCell>{lesson.student}</TableCell>
+                <TableCell>{lesson.instructor}</TableCell>
+                <TableCell>{lesson.vehicle}</TableCell>
+                <TableCell>{lesson.lesson_date}</TableCell>
+                <TableCell>{lesson.lesson_time}</TableCell>
+                <TableCell>{lesson.status}</TableCell>
 
                 <TableCell align="center">
                   <Stack
@@ -158,44 +79,32 @@ function LessonTable({
                     spacing={1}
                     justifyContent="center"
                   >
-                    {/* EDIT */}
-
                     <Button
                       variant="contained"
                       size="small"
                       color="primary"
-                      disabled={
-                        lesson.id === undefined
-                      }
+                      disabled={lesson.id === undefined}
                       onClick={() => {
-                        if (
-                          lesson.id !== undefined
-                        ) {
+                        if (lesson.id !== undefined) {
                           onEdit(lesson.id);
                         }
                       }}
                     >
-                      ✏️ Edit
+                      Edit
                     </Button>
-
-                    {/* DELETE */}
 
                     <Button
                       variant="outlined"
                       size="small"
                       color="error"
-                      disabled={
-                        lesson.id === undefined
-                      }
+                      disabled={lesson.id === undefined}
                       onClick={() => {
-                        if (
-                          lesson.id !== undefined
-                        ) {
+                        if (lesson.id !== undefined) {
                           onDelete(lesson.id);
                         }
                       }}
                     >
-                      🗑️ Delete
+                      Delete
                     </Button>
                   </Stack>
                 </TableCell>

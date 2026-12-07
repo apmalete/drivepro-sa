@@ -28,11 +28,18 @@ import QuizRoundedIcon from "@mui/icons-material/QuizRounded";
 import defaultLogo from "../assets/drivepro-logo.png";
 import api from "../services/api";
 
+const NAVY = "#0B1930";
+const BLUE = "#1769E8";
+const WHITE = "#FFFFFF";
+const MUTED = "#A9B8CE";
+
 export default function Sidebar() {
   const navigate = useNavigate();
+
   const [mobileOpen, setMobileOpen] = useState(false);
   const [appLogo, setAppLogo] = useState(defaultLogo);
 
+  // LOAD SCHOOL OR SYSTEM LOGO
   useEffect(() => {
     let active = true;
 
@@ -109,6 +116,7 @@ export default function Sidebar() {
     };
   }, []);
 
+  // LOGGED-IN USER
   let user: {
     fullname?: string;
     username?: string;
@@ -136,30 +144,36 @@ export default function Sidebar() {
 
   const closeMobileMenu = () => setMobileOpen(false);
 
+  // LOGOUT
   const handleLogout = () => {
     localStorage.removeItem("loggedIn");
     localStorage.removeItem("user");
     localStorage.removeItem("token");
     sessionStorage.clear();
+
     navigate("/", { replace: true });
   };
 
+  // NAVIGATION STYLE
   const getNavStyle = ({ isActive }: { isActive: boolean }) => ({
     display: "flex",
     alignItems: "center",
-    gap: "13px",
+    gap: "14px",
     textDecoration: "none",
-    color: "#FFFFFF",
-    padding: "12px 15px",
-    marginBottom: "5px",
-    borderRadius: "10px",
-    fontSize: "15px",
+    color: WHITE,
+    padding: "13px 16px",
+    marginBottom: "7px",
+    borderRadius: "12px",
+    fontSize: "14px",
     fontWeight: isActive ? 700 : 500,
-    backgroundColor: isActive ? "#2867E8" : "transparent",
-    boxShadow: isActive ? "0 4px 12px rgba(0,0,0,0.12)" : "none",
-    transition: "background-color 0.2s ease",
+    backgroundColor: isActive ? BLUE : "transparent",
+    boxShadow: isActive
+      ? "0 5px 15px rgba(23,105,232,0.28)"
+      : "none",
+    transition: "all 0.2s ease",
   });
 
+  // NAVIGATION LINK
   const renderLink = (
     to: string,
     label: string,
@@ -171,6 +185,7 @@ export default function Sidebar() {
       end={to === "/dashboard" || to === "/student-dashboard"}
       style={getNavStyle}
       onClick={closeMobileMenu}
+      className="drivepro-sidebar-link"
     >
       <Box
         component="span"
@@ -180,23 +195,30 @@ export default function Sidebar() {
           justifyContent: "center",
           width: 23,
           flexShrink: 0,
+          "& .MuiSvgIcon-root": {
+            fontSize: 21,
+          },
         }}
       >
         {icon}
       </Box>
+
       <span>{label}</span>
     </NavLink>
   );
 
+  // SIDEBAR CONTENT
   const sidebarContent = (
     <>
+      {/* BRANDING */}
       <Box
         sx={{
           display: "flex",
           alignItems: "center",
           gap: 1.5,
-          mb: 3,
+          mb: 4,
           px: 0.5,
+          pt: 0.5,
         }}
       >
         <Box
@@ -208,35 +230,52 @@ export default function Sidebar() {
             event.currentTarget.src = defaultLogo;
           }}
           sx={{
-            width: 56,
-            height: 56,
+            width: 58,
+            height: 58,
             objectFit: "contain",
-            backgroundColor: "#FFFFFF",
-            borderRadius: "12px",
-            p: "4px",
+            backgroundColor: WHITE,
+            borderRadius: "14px",
+            p: "5px",
             boxSizing: "border-box",
             flexShrink: 0,
           }}
         />
 
         <Box sx={{ minWidth: 0 }}>
-          <Typography sx={{ color: "#FFFFFF", fontWeight: 800, fontSize: "19px", lineHeight: 1.2 }}>
+          <Typography
+            sx={{
+              color: WHITE,
+              fontWeight: 800,
+              fontSize: "19px",
+              lineHeight: 1.2,
+              letterSpacing: "-0.4px",
+            }}
+          >
             DrivePro-SA
           </Typography>
-          <Typography sx={{ color: "#CBD5E1", fontSize: "11px", mt: 0.5, lineHeight: 1.4 }}>
+
+          <Typography
+            sx={{
+              color: MUTED,
+              fontSize: "11px",
+              mt: 0.5,
+              lineHeight: 1.4,
+            }}
+          >
             Driving School Management
           </Typography>
         </Box>
       </Box>
 
+      {/* MAIN MENU */}
       <Typography
         sx={{
-          color: "#AFC5F4",
+          color: "#91A6C5",
           fontSize: "10px",
-          fontWeight: 700,
-          letterSpacing: "1.4px",
+          fontWeight: 800,
+          letterSpacing: "1.5px",
           px: 1.5,
-          mb: 1,
+          mb: 1.5,
         }}
       >
         MAIN MENU
@@ -244,117 +283,258 @@ export default function Sidebar() {
 
       {isStudent ? (
         <>
-          {renderLink("/student-dashboard", "Dashboard", <DashboardRoundedIcon />)}
-          {renderLink("/student-lessons", "My Lessons", <CalendarMonthRoundedIcon />)}
-          {renderLink("/student-test-bookings", "My Tests", <AssignmentRoundedIcon />)}
-          {renderLink("/learner-licence-test", "Learner's Licence Practice", <QuizRoundedIcon />)}
-          {renderLink("/student-profile", "My Profile", <PersonRoundedIcon />)}
-          {renderLink("/student-payments", "My Payments", <PaymentsRoundedIcon />)}
+          {renderLink(
+            "/student-dashboard",
+            "Dashboard",
+            <DashboardRoundedIcon />
+          )}
+
+          {renderLink(
+            "/student-lessons",
+            "My Lessons",
+            <CalendarMonthRoundedIcon />
+          )}
+
+          {renderLink(
+            "/student-test-bookings",
+            "My Tests",
+            <AssignmentRoundedIcon />
+          )}
+
+          {renderLink(
+            "/learner-licence-test",
+            "Learner's Licence Practice",
+            <QuizRoundedIcon />
+          )}
+
+          {renderLink(
+            "/student-profile",
+            "My Profile",
+            <PersonRoundedIcon />
+          )}
+
+          {renderLink(
+            "/student-payments",
+            "My Payments",
+            <PaymentsRoundedIcon />
+          )}
         </>
       ) : (
         <>
-          {renderLink("/dashboard", "Dashboard", <DashboardRoundedIcon />)}
+          {renderLink(
+            "/dashboard",
+            "Dashboard",
+            <DashboardRoundedIcon />
+          )}
 
           {(isAdministrator || isReceptionist || isInstructor) && (
             <>
-              {renderLink("/students", "Students", <SchoolRoundedIcon />)}
-              {renderLink("/student-progress", "Student Progress", <TrendingUpRoundedIcon />)}
-              {renderLink("/lessons", "Lesson Bookings", <CalendarMonthRoundedIcon />)}
-              {renderLink("/lesson-booking-requests", "Public Lesson Requests", <CalendarMonthRoundedIcon />)}
-              {renderLink("/test-bookings", "Test Bookings", <AssignmentRoundedIcon />)}
-              {renderLink("/vehicles", "Vehicles", <DirectionsCarRoundedIcon />)}
+              {renderLink(
+                "/students",
+                "Students",
+                <SchoolRoundedIcon />
+              )}
+
+              {renderLink(
+                "/student-progress",
+                "Student Progress",
+                <TrendingUpRoundedIcon />
+              )}
+
+              {renderLink(
+                "/lessons",
+                "Lesson Bookings",
+                <CalendarMonthRoundedIcon />
+              )}
+
+              {renderLink(
+                "/lesson-booking-requests",
+                "Public Lesson Requests",
+                <CalendarMonthRoundedIcon />
+              )}
+
+              {renderLink(
+                "/test-bookings",
+                "Test Bookings",
+                <AssignmentRoundedIcon />
+              )}
+
+              {renderLink(
+                "/vehicles",
+                "Vehicles",
+                <DirectionsCarRoundedIcon />
+              )}
             </>
           )}
 
           {(isAdministrator || isReceptionist) && (
             <>
-              {renderLink("/instructors", "Instructors", <GroupsRoundedIcon />)}
-              {renderLink("/payments", "Payments", <PaymentsRoundedIcon />)}
-              {renderLink("/reports", "Reports", <BarChartRoundedIcon />)}
+              {renderLink(
+                "/instructors",
+                "Instructors",
+                <GroupsRoundedIcon />
+              )}
+
+              {renderLink(
+                "/payments",
+                "Payments",
+                <PaymentsRoundedIcon />
+              )}
+
+              {renderLink(
+                "/reports",
+                "Reports",
+                <BarChartRoundedIcon />
+              )}
             </>
           )}
 
           {isAdministrator && (
             <>
-              {renderLink("/users", "Users", <PeopleRoundedIcon />)}
-              {renderLink("/settings", "Settings", <SettingsRoundedIcon />)}
+              {renderLink(
+                "/users",
+                "Users",
+                <PeopleRoundedIcon />
+              )}
+
+              {renderLink(
+                "/settings",
+                "Settings",
+                <SettingsRoundedIcon />
+              )}
             </>
           )}
 
           {role === "system administrator" &&
-            renderLink("/schools", "Schools", <SchoolRoundedIcon />)}
+            renderLink(
+              "/schools",
+              "Schools",
+              <SchoolRoundedIcon />
+            )}
         </>
       )}
 
+      {/* USER ACCOUNT AND LOGOUT */}
       <Box sx={{ mt: "auto", pt: 3 }}>
         <Box
           sx={{
-            backgroundColor: "rgba(255,255,255,0.09)",
-            border: "1px solid rgba(255,255,255,0.12)",
-            borderRadius: "12px",
-            p: 1.75,
-            mb: 1.5,
-            overflowWrap: "anywhere",
+            borderTop: "1px solid rgba(255,255,255,0.13)",
+            pt: 2,
           }}
         >
-          <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1.5 }}>
+          <Typography
+            sx={{
+              color: "#91A6C5",
+              fontSize: "10px",
+              fontWeight: 800,
+              letterSpacing: "1.5px",
+              px: 1,
+              mb: 1.5,
+            }}
+          >
+            ACCOUNT
+          </Typography>
+
+          <Box
+            sx={{
+              backgroundColor: "rgba(255,255,255,0.07)",
+              border: "1px solid rgba(255,255,255,0.10)",
+              borderRadius: "13px",
+              p: 1.75,
+              mb: 1.5,
+              overflowWrap: "anywhere",
+            }}
+          >
             <Box
               sx={{
-                width: 34,
-                height: 34,
-                borderRadius: "50%",
-                backgroundColor: "#FFFFFF",
-                color: "#233F8F",
                 display: "flex",
                 alignItems: "center",
-                justifyContent: "center",
-                flexShrink: 0,
+                gap: 1,
+                mb: 1.5,
               }}
             >
-              <PersonRoundedIcon />
+              <Box
+                sx={{
+                  width: 36,
+                  height: 36,
+                  borderRadius: "50%",
+                  backgroundColor: WHITE,
+                  color: NAVY,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  flexShrink: 0,
+                }}
+              >
+                <PersonRoundedIcon />
+              </Box>
+
+              <Box sx={{ minWidth: 0 }}>
+                <Typography
+                  sx={{
+                    color: WHITE,
+                    fontWeight: 700,
+                    fontSize: "13px",
+                    overflowWrap: "anywhere",
+                  }}
+                >
+                  {user?.fullname || user?.username || "User"}
+                </Typography>
+
+                <Typography
+                  sx={{
+                    color: MUTED,
+                    fontSize: "11px",
+                    textTransform: "capitalize",
+                  }}
+                >
+                  {user?.role || "User"}
+                </Typography>
+              </Box>
             </Box>
 
-            <Box sx={{ minWidth: 0 }}>
-              <Typography sx={{ color: "#FFFFFF", fontWeight: 700, fontSize: "13px" }}>
-                {user?.fullname || user?.username || "User"}
-              </Typography>
-              <Typography sx={{ color: "#CBD5E1", fontSize: "11px", textTransform: "capitalize" }}>
-                {user?.role || "User"}
-              </Typography>
-            </Box>
+            <Typography sx={{ color: MUTED, fontSize: "11px" }}>
+              Username: {user?.username || "-"}
+            </Typography>
+
+            <Typography
+              sx={{
+                color: MUTED,
+                fontSize: "11px",
+                mt: 0.5,
+              }}
+            >
+              School ID: {user?.school_id ?? "-"}
+            </Typography>
           </Box>
 
-          <Typography sx={{ color: "#CBD5E1", fontSize: "11px" }}>
-            Username: {user?.username || "-"}
-          </Typography>
-          <Typography sx={{ color: "#CBD5E1", fontSize: "11px", mt: 0.5 }}>
-            School ID: {user?.school_id ?? "-"}
-          </Typography>
-        </Box>
-
-        <Box
-          component="button"
-          onClick={handleLogout}
-          sx={{
-            width: "100%",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: 1,
-            border: "1px solid rgba(255,255,255,0.15)",
-            borderRadius: "10px",
-            py: 1.4,
-            px: 2,
-            backgroundColor: "#DC2626",
-            color: "#FFFFFF",
-            fontSize: "14px",
-            fontWeight: 700,
-            cursor: "pointer",
-            "&:hover": { backgroundColor: "#B91C1C" },
-          }}
-        >
-          <LogoutRoundedIcon fontSize="small" />
-          Logout
+          <Box
+            component="button"
+            onClick={handleLogout}
+            sx={{
+              width: "100%",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 1,
+              border: "1px solid rgba(255,255,255,0.12)",
+              borderRadius: "11px",
+              py: 1.4,
+              px: 2,
+              backgroundColor: "#C93645",
+              color: WHITE,
+              fontSize: "13px",
+              fontWeight: 700,
+              cursor: "pointer",
+              transition: "background-color 0.2s ease",
+              "&:hover": {
+                backgroundColor: "#A92332",
+              },
+            }}
+          >
+            <LogoutRoundedIcon fontSize="small" />
+            Logout
+          </Box>
         </Box>
       </Box>
     </>
@@ -362,6 +542,7 @@ export default function Sidebar() {
 
   return (
     <>
+      {/* MOBILE MENU BUTTON */}
       {!mobileOpen && (
         <Box
           sx={{
@@ -369,19 +550,21 @@ export default function Sidebar() {
             position: "fixed",
             top: 12,
             left: 12,
-            zIndex: 1500,
+            zIndex: 1201,
           }}
         >
           <IconButton
             aria-label="Open navigation menu"
             onClick={() => setMobileOpen(true)}
             sx={{
-              backgroundColor: "#233F8F",
-              color: "#FFFFFF",
+              backgroundColor: NAVY,
+              color: WHITE,
               width: 46,
               height: 46,
-              boxShadow: "0 3px 10px rgba(0,0,0,0.25)",
-              "&:hover": { backgroundColor: "#1B3273" },
+              boxShadow: "0 4px 12px rgba(0,0,0,0.25)",
+              "&:hover": {
+                backgroundColor: BLUE,
+              },
             }}
           >
             <MenuIcon />
@@ -389,6 +572,7 @@ export default function Sidebar() {
         </Box>
       )}
 
+      {/* MOBILE OVERLAY */}
       {mobileOpen && (
         <Box
           onClick={closeMobileMenu}
@@ -396,12 +580,13 @@ export default function Sidebar() {
             display: { xs: "block", md: "none" },
             position: "fixed",
             inset: 0,
-            backgroundColor: "rgba(15,23,42,0.55)",
-            zIndex: 1299,
+            backgroundColor: "rgba(5,15,30,0.65)",
+            zIndex: 1199,
           }}
         />
       )}
 
+      {/* SIDEBAR */}
       <Box
         component="aside"
         sx={{
@@ -412,21 +597,25 @@ export default function Sidebar() {
           position: { xs: "fixed", md: "sticky" },
           top: 0,
           left: 0,
-          zIndex: 1400,
+          zIndex: 1200,
           overflowY: "auto",
           overflowX: "hidden",
-          backgroundColor: "#172554",
-          backgroundImage: "linear-gradient(180deg, #172554 0%, #233F8F 100%)",
-          color: "#FFFFFF",
+          backgroundColor: NAVY,
+          backgroundImage:
+            "linear-gradient(180deg, #0B1930 0%, #102A50 60%, #153A68 100%)",
+          color: WHITE,
           p: { xs: mobileOpen ? 2.5 : 0, md: 2.5 },
           boxSizing: "border-box",
           display: "flex",
           flexDirection: "column",
           flexShrink: 0,
-          transition: "width 0.25s ease, min-width 0.25s ease, padding 0.25s ease",
+          transition:
+            "width 0.25s ease, min-width 0.25s ease, padding 0.25s ease",
           boxShadow: {
-            xs: mobileOpen ? "4px 0 15px rgba(0,0,0,0.25)" : "none",
-            md: "2px 0 12px rgba(15,23,42,0.08)",
+            xs: mobileOpen
+              ? "5px 0 20px rgba(0,0,0,0.25)"
+              : "none",
+            md: "3px 0 16px rgba(10,25,48,0.12)",
           },
           ...(mobileOpen
             ? {}
@@ -436,13 +625,28 @@ export default function Sidebar() {
                   padding: 0,
                 },
               }),
+          "& .drivepro-sidebar-link:hover": {
+            backgroundColor: "rgba(255,255,255,0.10)",
+            transform: "translateX(3px)",
+          },
+          "& .drivepro-sidebar-link[aria-current='page']": {
+            backgroundColor: BLUE,
+            boxShadow: "0 5px 15px rgba(23,105,232,0.28)",
+          },
         }}
       >
-        <Box sx={{ display: { xs: "flex", md: "none" }, justifyContent: "flex-end", mb: 1 }}>
+        {/* MOBILE CLOSE BUTTON */}
+        <Box
+          sx={{
+            display: { xs: "flex", md: "none" },
+            justifyContent: "flex-end",
+            mb: 1,
+          }}
+        >
           <IconButton
             aria-label="Close navigation menu"
             onClick={closeMobileMenu}
-            sx={{ color: "#FFFFFF" }}
+            sx={{ color: WHITE }}
           >
             <CloseIcon />
           </IconButton>

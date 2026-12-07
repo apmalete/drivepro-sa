@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 
 import {
   Dialog,
@@ -237,8 +237,8 @@ export default function LessonForm({
 
       <DialogTitle>
         {lesson
-          ? "✏️ Edit Driving Lesson"
-          : "📅 Book Driving Lesson"}
+          ? "âœï¸ Edit Driving Lesson"
+          : " Book Driving Lesson"}
       </DialogTitle>
 
       {/* =====================================
@@ -469,8 +469,8 @@ export default function LessonForm({
           {saving
             ? "Saving..."
             : lesson
-              ? "💾 Update Lesson"
-              : "💾 Save Lesson"}
+              ? " Update Lesson"
+              : " Save Lesson"}
         </Button>
 
       </DialogActions>

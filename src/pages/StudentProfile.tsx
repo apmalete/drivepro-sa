@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import {
   Box,
   Card,
@@ -137,7 +137,7 @@ export default function StudentProfile() {
               variant="h5"
               fontWeight="bold"
             >
-              👤 My Profile
+               My Profile
             </Typography>
 
             <Divider

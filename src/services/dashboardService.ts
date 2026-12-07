@@ -1,4 +1,4 @@
-import api from "./api";
+﻿import api from "./api";
 
 // =====================================================
 // GET SCHOOL ID
@@ -103,3 +103,4 @@ export const getDashboardAlerts = async () => {
 
   return response.data;
 };
+

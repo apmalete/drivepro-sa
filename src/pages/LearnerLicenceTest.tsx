@@ -1,4 +1,4 @@
-
+﻿
 import { useEffect, useMemo, useState } from "react";
 import {
   Box,
@@ -116,7 +116,7 @@ export default function LearnerLicenceTest() {
       <Box sx={{ maxWidth: 850, mx: "auto", p: { xs: 2, md: 4 } }}>
         <Card elevation={3}>
           <CardContent sx={{ p: { xs: 3, md: 5 } }}>
-            <Chip label="DrivePro-SA • Code B" color="primary" />
+            <Chip label="DrivePro-SA  Code B" color="primary" />
 
             <Typography variant="h4" fontWeight={700} sx={{ mt: 2 }}>
               Learner's Licence Practice Exam
@@ -409,3 +409,4 @@ export default function LearnerLicenceTest() {
     </Box>
   );
 }
+

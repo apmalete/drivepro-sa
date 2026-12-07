@@ -1,4 +1,4 @@
-
+﻿
 import { useEffect, useMemo, useState } from "react";
 import {
   Box,
@@ -525,7 +525,7 @@ export default function StudentDashboard() {
             }}
           >
             Welcome Back{" "}
-            {student?.fullname || "Student"} 👋
+            {student?.fullname || "Student"} 
           </Typography>
 
           <Typography
@@ -555,7 +555,7 @@ export default function StudentDashboard() {
             >
               <CardContent>
                 <Typography color="text.secondary">
-                  📅 Upcoming Lessons
+                   Upcoming Lessons
                 </Typography>
 
                 <Typography
@@ -581,7 +581,7 @@ export default function StudentDashboard() {
             >
               <CardContent>
                 <Typography color="text.secondary">
-                  ✅ Completed Lessons
+                  âœ… Completed Lessons
                 </Typography>
 
                 <Typography
@@ -607,7 +607,7 @@ export default function StudentDashboard() {
             >
               <CardContent>
                 <Typography color="text.secondary">
-                  ❌ Cancelled Lessons
+                  âŒ Cancelled Lessons
                 </Typography>
 
                 <Typography
@@ -633,7 +633,7 @@ export default function StudentDashboard() {
             >
               <CardContent>
                 <Typography color="text.secondary">
-                  💰 Outstanding Balance
+                   Outstanding Balance
                 </Typography>
 
                 <Typography
@@ -674,7 +674,7 @@ export default function StudentDashboard() {
                   variant="h6"
                   sx={{ fontWeight: 700, mb: 2 }}
                 >
-                  👤 My Profile
+                   My Profile
                 </Typography>
 
                 <Divider sx={{ mb: 2 }} />
@@ -732,7 +732,7 @@ export default function StudentDashboard() {
                   variant="h6"
                   sx={{ fontWeight: 700, mb: 2 }}
                 >
-                  📅 My Next Lesson
+                   My Next Lesson
                 </Typography>
 
                 <Divider sx={{ mb: 2 }} />
@@ -752,11 +752,11 @@ export default function StudentDashboard() {
                     <Typography
                       sx={{ mt: 1, fontSize: "18px" }}
                     >
-                      🕐 {nextLesson.lesson_time || "-"}
+                       {nextLesson.lesson_time || "-"}
                     </Typography>
 
                     <Typography sx={{ mt: 1 }}>
-                      👨‍🏫 Instructor:{" "}
+                       Instructor:{" "}
                       {nextLesson.instructor || "-"}
                     </Typography>
 
@@ -789,7 +789,7 @@ export default function StudentDashboard() {
                   variant="h6"
                   sx={{ fontWeight: 700, mb: 2 }}
                 >
-                  💳 My Payments
+                   My Payments
                 </Typography>
 
                 <Divider sx={{ mb: 2 }} />
@@ -826,7 +826,7 @@ export default function StudentDashboard() {
                   variant="h6"
                   sx={{ fontWeight: 700, mb: 2 }}
                 >
-                  📝 My Test Bookings
+                   My Test Bookings
                 </Typography>
 
                 <Divider sx={{ mb: 2 }} />
@@ -851,15 +851,15 @@ export default function StudentDashboard() {
                       </Typography>
 
                       <Typography>
-                        📅 {formatDate(test.booking_date)}
+                         {formatDate(test.booking_date)}
                       </Typography>
 
                       <Typography>
-                        🕐 {test.booking_time || "-"}
+                         {test.booking_time || "-"}
                       </Typography>
 
                       <Typography>
-                        📍 {test.test_centre || "-"}
+                         {test.test_centre || "-"}
                       </Typography>
 
                       <Chip
@@ -993,7 +993,7 @@ export default function StudentDashboard() {
                   variant="h6"
                   sx={{ fontWeight: 700, mb: 2 }}
                 >
-                  📚 My Recent Lessons
+                   My Recent Lessons
                 </Typography>
 
                 <Divider sx={{ mb: 2 }} />
@@ -1025,8 +1025,8 @@ export default function StudentDashboard() {
                           variant="body2"
                           color="text.secondary"
                         >
-                          {lesson.lesson_time} •{" "}
-                          {lesson.instructor} • {lesson.vehicle}
+                          {lesson.lesson_time} {" "}
+                          {lesson.instructor}  {lesson.vehicle}
                         </Typography>
                       </Box>
 
@@ -1073,3 +1073,4 @@ export default function StudentDashboard() {
     </Box>
   );
 }
+

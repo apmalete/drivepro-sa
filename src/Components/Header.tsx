@@ -1,6 +1,17 @@
-
+﻿
 import { useEffect, useState } from "react";
-import { useMediaQuery, useTheme } from "@mui/material";
+import {
+  useMediaQuery,
+  useTheme,
+  Box,
+  Typography,
+  Avatar,
+  Button,
+} from "@mui/material";
+import { useNavigate } from "react-router-dom";
+import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
+import DashboardOutlinedIcon from "@mui/icons-material/DashboardOutlined";
+
 import defaultLogo from "../assets/drivepro-logo.png";
 import api from "../services/api";
 
@@ -11,6 +22,7 @@ type HeaderProps = {
 function Header({ title }: HeaderProps) {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("md"));
+  const navigate = useNavigate();
 
   const [appLogo, setAppLogo] = useState(defaultLogo);
 
@@ -33,9 +45,7 @@ function Header({ title }: HeaderProps) {
           user = null;
         }
 
-        const role = String(user?.role || "")
-          .trim()
-          .toLowerCase();
+        const role = String(user?.role || "").trim().toLowerCase();
 
         if (role === "system administrator") {
           const response = await api.get("/app-logo");
@@ -66,10 +76,7 @@ function Header({ title }: HeaderProps) {
           `${logoURL}${logoURL.includes("?") ? "&" : "?"}v=${Date.now()}`
         );
       } catch (error) {
-        console.error(
-          "Could not load the appropriate logo in Header:",
-          error
-        );
+        console.error("Could not load the appropriate logo in Header:", error);
 
         if (active) {
           setAppLogo(defaultLogo);
@@ -112,179 +119,193 @@ function Header({ title }: HeaderProps) {
     year: "numeric",
   });
 
-  const userInitial = user?.fullname
-    ? user.fullname.charAt(0).toUpperCase()
-    : user?.username
-    ? user.username.charAt(0).toUpperCase()
-    : "A";
+  const displayName =
+    user.fullname?.trim() || user.username?.trim() || "Administrator";
 
-  const logoImage = (
-    <img
-      src={appLogo}
-      alt="DrivePro-SA Logo"
-      onError={(event) => {
-        event.currentTarget.onerror = null;
-        event.currentTarget.src = defaultLogo;
-      }}
-      style={{
-        width: isMobile ? "52px" : "70px",
-        height: isMobile ? "52px" : "70px",
-        objectFit: "contain",
-        background: "white",
-        borderRadius: isMobile ? "8px" : "10px",
-        padding: "4px",
-        boxSizing: "border-box",
-        flexShrink: 0,
-      }}
-    />
-  );
-
-  if (!isMobile) {
-    return (
-      <div
-        style={{
-          height: "85px",
-          background: "#1E3A8A",
-          color: "white",
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          padding: "0 30px",
-          boxShadow: "0 4px 10px rgba(0,0,0,0.25)",
-          boxSizing: "border-box",
-        }}
-      >
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "18px",
-            minWidth: 0,
-          }}
-        >
-          {logoImage}
-
-          <div style={{ minWidth: 0 }}>
-            <h2 style={{ margin: 0, fontSize: "24px", fontWeight: 700 }}>
-              {title}
-            </h2>
-            <small style={{ color: "#dbeafe", fontSize: "13px" }}>
-              {today}
-            </small>
-          </div>
-        </div>
-
-        <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-          <div
-            style={{
-              width: "45px",
-              height: "45px",
-              borderRadius: "50%",
-              background: "#ffffff",
-              color: "#1E3A8A",
-              display: "flex",
-              justifyContent: "center",
-              alignItems: "center",
-              fontWeight: "bold",
-              fontSize: "18px",
-              flexShrink: 0,
-            }}
-          >
-            {userInitial}
-          </div>
-
-          <div>
-            <strong style={{ fontSize: "15px" }}>
-              {user?.fullname || user?.username || "Administrator"}
-            </strong>
-            <br />
-            <small style={{ color: "#dbeafe", fontSize: "12px" }}>
-              Username: {user?.username || "admin"}
-            </small>
-            <br />
-            <small style={{ color: "#bfdbfe", fontSize: "12px" }}>
-              Role: {user?.role || "Administrator"}
-            </small>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  const userInitial = displayName.charAt(0).toUpperCase();
 
   return (
-    <div
-      style={{
-        minHeight: "82px",
+    <Box
+      component="header"
+      sx={{
+        minHeight: isMobile ? 76 : 82,
         width: "100%",
-        background: "#1E3A8A",
-        color: "white",
+        backgroundColor: "#FFFFFF",
+        borderBottom: "1px solid #E8EDF4",
+        boxShadow: "0 2px 12px rgba(16, 24, 40, 0.04)",
         display: "flex",
         alignItems: "center",
         justifyContent: "space-between",
-        padding: "8px 12px 8px 68px",
-        boxShadow: "0 4px 10px rgba(0,0,0,0.25)",
+        px: isMobile ? 1.5 : 3.5,
+        py: 1,
+        gap: 2,
         boxSizing: "border-box",
-        gap: "8px",
+        position: "relative",
+        zIndex: 10,
       }}
     >
-      <div
-        style={{
+      <Box
+        sx={{
           display: "flex",
           alignItems: "center",
-          gap: "8px",
+          gap: isMobile ? 1 : 2,
           minWidth: 0,
           flex: 1,
         }}
       >
-        {logoImage}
+        <Box
+          component="img"
+          src={appLogo}
+          alt="DrivePro-SA Logo"
+          onError={(event: React.SyntheticEvent<HTMLImageElement>) => {
+            event.currentTarget.onerror = null;
+            event.currentTarget.src = defaultLogo;
+          }}
+          sx={{
+            width: isMobile ? 43 : 52,
+            height: isMobile ? 43 : 52,
+            objectFit: "contain",
+            backgroundColor: "#FFFFFF",
+            border: "1px solid #E8EDF4",
+            borderRadius: "12px",
+            p: "3px",
+            boxSizing: "border-box",
+            flexShrink: 0,
+          }}
+        />
 
-        <div style={{ minWidth: 0, overflow: "hidden" }}>
-          <h2
-            style={{
-              margin: 0,
-              fontSize: "18px",
-              lineHeight: "1.15",
-              fontWeight: 700,
-              whiteSpace: "normal",
-              overflowWrap: "break-word",
+        <Box sx={{ minWidth: 0 }}>
+          <Typography
+            sx={{
+              color: "#172B4D",
+              fontSize: isMobile ? "15px" : "21px",
+              fontWeight: 750,
+              lineHeight: 1.3,
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+              whiteSpace: "nowrap",
             }}
           >
             {title}
-          </h2>
+          </Typography>
 
-          <small
-            style={{
-              display: "block",
-              color: "#dbeafe",
-              fontSize: "10px",
-              lineHeight: "1.2",
-              marginTop: "4px",
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              gap: 0.7,
+              mt: 0.5,
             }}
           >
-            {today}
-          </small>
-        </div>
-      </div>
+            <CalendarMonthOutlinedIcon
+              sx={{
+                color: "#2864D7",
+                fontSize: isMobile ? 13 : 15,
+              }}
+            />
 
-      <div style={{ display: "flex", alignItems: "center", flexShrink: 0 }}>
-        <div
-          style={{
-            width: "40px",
-            height: "40px",
-            borderRadius: "50%",
-            background: "#ffffff",
-            color: "#1E3A8A",
-            display: "flex",
-            justifyContent: "center",
-            alignItems: "center",
-            fontWeight: "bold",
-            fontSize: "17px",
+            <Typography
+              sx={{
+                color: "#7A869A",
+                fontSize: isMobile ? "10px" : "12px",
+                fontWeight: 500,
+                whiteSpace: "nowrap",
+              }}
+            >
+              {today}
+            </Typography>
+          </Box>
+        </Box>
+      </Box>
+
+      <Box
+        sx={{
+          display: "flex",
+          alignItems: "center",
+          gap: isMobile ? 1 : 2,
+          flexShrink: 0,
+        }}
+      >
+        <Button
+          variant="outlined"
+          size="small"
+          startIcon={<DashboardOutlinedIcon />}
+          onClick={() => navigate("/dashboard")}
+          sx={{
+            borderColor: "#D9E5FA",
+            color: "#2864D7",
+            borderRadius: 2,
+            textTransform: "none",
+            fontWeight: 700,
+            minWidth: isMobile ? 38 : "auto",
+            px: isMobile ? 1 : 1.8,
+            "&:hover": {
+              borderColor: "#2864D7",
+              backgroundColor: "#F3F7FF",
+            },
+            "& .MuiButton-startIcon": {
+              mr: isMobile ? 0 : 0.8,
+            },
           }}
         >
-          {userInitial}
-        </div>
-      </div>
-    </div>
+          {!isMobile && "Dashboard"}
+        </Button>
+
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            gap: isMobile ? 0.8 : 1.5,
+            pl: isMobile ? 0 : 2,
+            borderLeft: isMobile ? "none" : "1px solid #E8EDF4",
+          }}
+        >
+          <Avatar
+            sx={{
+              width: isMobile ? 36 : 44,
+              height: isMobile ? 36 : 44,
+              backgroundColor: "#EAF1FF",
+              color: "#2864D7",
+              fontWeight: 750,
+              fontSize: isMobile ? 15 : 18,
+              border: "1px solid #D9E5FA",
+            }}
+          >
+            {userInitial}
+          </Avatar>
+
+          {!isMobile && (
+            <Box sx={{ minWidth: 0 }}>
+              <Typography
+                sx={{
+                  color: "#172B4D",
+                  fontSize: "13px",
+                  fontWeight: 700,
+                  lineHeight: 1.4,
+                  maxWidth: 190,
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                {displayName}
+              </Typography>
+
+              <Typography
+                sx={{
+                  color: "#8792A5",
+                  fontSize: "11px",
+                  mt: 0.3,
+                  textTransform: "capitalize",
+                }}
+              >
+                {user.role || "Administrator"}
+              </Typography>
+            </Box>
+          )}
+        </Box>
+      </Box>
+    </Box>
   );
 }
 

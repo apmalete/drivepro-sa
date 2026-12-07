@@ -1,3 +1,4 @@
+﻿
 import {
   Table,
   TableHead,
@@ -7,7 +8,18 @@ import {
   Button,
   Paper,
   TableContainer,
+  Chip,
+  Box,
+  Typography,
+  Tooltip,
+  IconButton,
 } from "@mui/material";
+
+import {
+  Edit,
+  Delete,
+  Print,
+} from "@mui/icons-material";
 
 import type { Payment } from "../types/Payment";
 
@@ -18,6 +30,12 @@ interface Props {
   onPrint: (payment: Payment) => void;
 }
 
+const formatCurrency = (amount: number) =>
+  new Intl.NumberFormat("en-ZA", {
+    style: "currency",
+    currency: "ZAR",
+  }).format(Number(amount) || 0);
+
 export default function PaymentTable({
   payments,
   onEdit,
@@ -26,10 +44,12 @@ export default function PaymentTable({
 }: Props) {
   return (
     <Paper
+      elevation={0}
       sx={{
-        mt: 2,
         width: "100%",
-        maxWidth: "100%",
+        minWidth: 0,
+        border: "1px solid #e5eaf2",
+        borderRadius: 2,
         overflow: "hidden",
       }}
     >
@@ -37,141 +57,199 @@ export default function PaymentTable({
         sx={{
           width: "100%",
           maxWidth: "100%",
-          overflowX: "auto",
-          overflowY: "hidden",
+          overflowX: "hidden",
         }}
       >
         <Table
+          size="small"
           sx={{
-            minWidth: 850,
+            width: "100%",
+            tableLayout: "fixed",
+            "& th": {
+              fontWeight: 800,
+              color: "#52627a",
+              fontSize: { xs: 10, sm: 12 },
+              textTransform: "uppercase",
+              bgcolor: "#f7f9fc",
+              py: 2,
+              px: { xs: 0.75, sm: 1.5 },
+              whiteSpace: "normal",
+            },
+            "& td": {
+              py: 1.75,
+              px: { xs: 0.75, sm: 1.5 },
+              verticalAlign: "middle",
+              overflowWrap: "anywhere",
+            },
           }}
         >
+          <colgroup>
+            <col style={{ width: "19%" }} />
+            <col style={{ width: "19%" }} />
+            <col style={{ width: "15%" }} />
+            <col style={{ width: "11%" }} />
+            <col style={{ width: "15%" }} />
+            <col style={{ width: "21%" }} />
+          </colgroup>
+
           <TableHead>
             <TableRow>
-              <TableCell>
-                <strong>Receipt No</strong>
-              </TableCell>
-
-              <TableCell>
-                <strong>Student</strong>
-              </TableCell>
-
-              <TableCell>
-                <strong>Date</strong>
-              </TableCell>
-
-              <TableCell>
-                <strong>Method</strong>
-              </TableCell>
-
-              <TableCell align="right">
-                <strong>Amount</strong>
-              </TableCell>
-
-              <TableCell
-                align="center"
-                sx={{
-                  minWidth: 260,
-                }}
-              >
-                <strong>Actions</strong>
-              </TableCell>
+              <TableCell>Receipt Number</TableCell>
+              <TableCell>Student</TableCell>
+              <TableCell>Payment Date</TableCell>
+              <TableCell>Method</TableCell>
+              <TableCell align="right">Amount</TableCell>
+              <TableCell align="center">Actions</TableCell>
             </TableRow>
           </TableHead>
 
           <TableBody>
             {payments.map((payment) => (
-              <TableRow key={payment.id}>
+              <TableRow
+                key={payment.id}
+                hover
+                sx={{
+                  "&:last-child td": {
+                    borderBottom: 0,
+                  },
+                }}
+              >
                 <TableCell>
-                  {payment.receiptNo}
+                  <Typography
+                    fontWeight={700}
+                    sx={{
+                      fontSize: { xs: 11, sm: 13 },
+                      overflowWrap: "anywhere",
+                    }}
+                  >
+                    {payment.receiptNo || "-"}
+                  </Typography>
+                </TableCell>
+
+                <TableCell>
+                  <Typography
+                    fontWeight={600}
+                    sx={{
+                      fontSize: { xs: 11, sm: 13 },
+                      overflowWrap: "anywhere",
+                    }}
+                  >
+                    {payment.studentName || "-"}
+                  </Typography>
+
+                  {payment.studentNumber && (
+                    <Typography
+                      variant="caption"
+                      color="text.secondary"
+                      sx={{
+                        display: "block",
+                        overflowWrap: "anywhere",
+                      }}
+                    >
+                      {payment.studentNumber}
+                    </Typography>
+                  )}
                 </TableCell>
 
                 <TableCell
                   sx={{
-                    minWidth: 180,
-                    whiteSpace: "nowrap",
+                    fontSize: { xs: 10, sm: 13 },
+                    whiteSpace: "normal",
                   }}
                 >
-                  {payment.studentName}
+                  {payment.paymentDate || "-"}
                 </TableCell>
 
-                <TableCell
-                  sx={{
-                    whiteSpace: "nowrap",
-                  }}
-                >
-                  {payment.paymentDate}
-                </TableCell>
-
-                <TableCell
-                  sx={{
-                    whiteSpace: "nowrap",
-                  }}
-                >
-                  {payment.paymentMethod}
+                <TableCell>
+                  <Chip
+                    label={payment.paymentMethod || "-"}
+                    size="small"
+                    variant="outlined"
+                    sx={{
+                      maxWidth: "100%",
+                      "& .MuiChip-label": {
+                        px: 0.75,
+                        fontSize: { xs: 9, sm: 11 },
+                      },
+                    }}
+                  />
                 </TableCell>
 
                 <TableCell
                   align="right"
                   sx={{
-                    whiteSpace: "nowrap",
+                    fontWeight: 700,
+                    fontSize: { xs: 10, sm: 13 },
+                    whiteSpace: "normal",
                   }}
                 >
-                  R {Number(payment.amount).toFixed(2)}
+                  {formatCurrency(Number(payment.amount))}
                 </TableCell>
 
-                <TableCell
-                  align="center"
-                  sx={{
-                    minWidth: 260,
-                    whiteSpace: "nowrap",
-                  }}
-                >
-                  <Button
-                    size="small"
-                    variant="contained"
-                    onClick={() =>
-                      onEdit(payment)
-                    }
-                    sx={{ mr: 1 }}
+                <TableCell align="center">
+                  <Box
+                    sx={{
+                      display: "flex",
+                      justifyContent: "center",
+                      alignItems: "center",
+                      gap: { xs: 0, sm: 0.5 },
+                      flexWrap: "wrap",
+                    }}
                   >
-                    Edit
-                  </Button>
+                    <Tooltip title="Edit payment">
+                      <IconButton
+                        size="small"
+                        color="primary"
+                        onClick={() => onEdit(payment)}
+                        aria-label="Edit payment"
+                      >
+                        <Edit fontSize="small" />
+                      </IconButton>
+                    </Tooltip>
 
-                  <Button
-                    size="small"
-                    color="success"
-                    variant="contained"
-                    onClick={() =>
-                      onPrint(payment)
-                    }
-                    sx={{ mr: 1 }}
-                  >
-                    🖨️ Print
-                  </Button>
+                    <Tooltip title="Print receipt">
+                      <IconButton
+                        size="small"
+                        color="success"
+                        onClick={() => onPrint(payment)}
+                        aria-label="Print receipt"
+                      >
+                        <Print fontSize="small" />
+                      </IconButton>
+                    </Tooltip>
 
-                  <Button
-                    size="small"
-                    color="error"
-                    variant="contained"
-                    onClick={() =>
-                      payment.id &&
-                      onDelete(payment.id)
-                    }
-                  >
-                    Delete
-                  </Button>
+                    <Tooltip title="Delete payment">
+                      <IconButton
+                        size="small"
+                        color="error"
+                        onClick={() => {
+                          if (payment.id !== undefined) {
+                            onDelete(payment.id);
+                          }
+                        }}
+                        aria-label="Delete payment"
+                      >
+                        <Delete fontSize="small" />
+                      </IconButton>
+                    </Tooltip>
+                  </Box>
                 </TableCell>
               </TableRow>
             ))}
 
             {payments.length === 0 && (
               <TableRow>
-                <TableCell
-                  colSpan={6}
-                  align="center"
-                >
-                  No payments found.
+                <TableCell colSpan={6} align="center" sx={{ py: 5 }}>
+                  <Typography fontWeight={700}>
+                    No payments found
+                  </Typography>
+
+                  <Typography
+                    variant="body2"
+                    color="text.secondary"
+                  >
+                    Payments will appear here once recorded.
+                  </Typography>
                 </TableCell>
               </TableRow>
             )}

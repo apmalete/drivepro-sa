@@ -1,3 +1,23 @@
+﻿
+import {
+  Box,
+  Button,
+  Chip,
+  Paper,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  Typography,
+  Tooltip,
+} from "@mui/material";
+
+import EditIcon from "@mui/icons-material/Edit";
+import DeleteIcon from "@mui/icons-material/Delete";
+import GroupsIcon from "@mui/icons-material/Groups";
+
 type Instructor = {
   id?: number;
   name: string;
@@ -19,112 +39,209 @@ function InstructorTable({
   onDelete,
 }: InstructorTableProps) {
   return (
-    <table
-      style={{
+    <TableContainer
+      component={Paper}
+      elevation={0}
+      sx={{
         width: "100%",
-        borderCollapse: "collapse",
-        background: "white",
-        borderRadius: "10px",
-        overflow: "hidden",
-        boxShadow: "0 2px 8px rgba(0,0,0,0.15)",
+        maxWidth: "100%",
+        minWidth: 0,
+        overflowX: "hidden",
+        border: "1px solid #e5eaf2",
+        borderRadius: 3,
       }}
     >
-      <thead
-        style={{
-          background: "#1E3A8A",
-          color: "white",
+      <Table
+        size="small"
+        sx={{
+          width: "100%",
+          tableLayout: "fixed",
+
+          "& th": {
+            bgcolor: "#f7f9fc",
+            color: "#52627a",
+            fontWeight: 800,
+            fontSize: 11,
+            textTransform: "uppercase",
+            whiteSpace: "normal",
+            py: 1.8,
+            px: 1,
+          },
+
+          "& td": {
+            py: 1.8,
+            px: 1,
+            borderBottom: "1px solid #e8edf4",
+            fontSize: 13,
+            overflowWrap: "anywhere",
+          },
+
+          "& tr:last-child td": {
+            borderBottom: 0,
+          },
         }}
       >
-        <tr>
-          <th style={{ padding: "12px" }}>ID</th>
-          <th>Name</th>
-          <th>Phone</th>
-          <th>Licence</th>
-          <th>Experience</th>
-          <th>Status</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
+        <colgroup>
+          <col style={{ width: "7%" }} />
+          <col style={{ width: "16%" }} />
+          <col style={{ width: "16%" }} />
+          <col style={{ width: "13%" }} />
+          <col style={{ width: "13%" }} />
+          <col style={{ width: "11%" }} />
+          <col style={{ width: "24%" }} />
+        </colgroup>
 
-      <tbody>
-        {instructors.length === 0 ? (
-          <tr>
-            <td
-              colSpan={7}
-              style={{
-                textAlign: "center",
-                padding: "20px",
-              }}
-            >
-              No instructors found.
-            </td>
-          </tr>
-        ) : (
-          instructors.map((instructor) => (
-            <tr key={instructor.id}>
-              <td style={{ border: "1px solid #ddd", padding: "10px" }}>
-                {instructor.id}
-              </td>
+        <TableHead>
+          <TableRow>
+            <TableCell>ID</TableCell>
+            <TableCell>Name</TableCell>
+            <TableCell>Phone</TableCell>
+            <TableCell>Licence</TableCell>
+            <TableCell>Experience</TableCell>
+            <TableCell>Status</TableCell>
+            <TableCell align="center">Actions</TableCell>
+          </TableRow>
+        </TableHead>
 
-              <td style={{ border: "1px solid #ddd", padding: "10px" }}>
-                {instructor.name}
-              </td>
+        <TableBody>
+          {instructors.length === 0 ? (
+            <TableRow>
+              <TableCell colSpan={7} align="center">
+                <Box sx={{ py: 5 }}>
+                  <GroupsIcon
+                    sx={{ fontSize: 40, color: "#94a3b8" }}
+                  />
 
-              <td style={{ border: "1px solid #ddd", padding: "10px" }}>
-                {instructor.phone}
-              </td>
+                  <Typography fontWeight={700} sx={{ mt: 1 }}>
+                    No instructors found
+                  </Typography>
 
-              <td style={{ border: "1px solid #ddd", padding: "10px" }}>
-                {instructor.licence}
-              </td>
+                  <Typography variant="body2" color="text.secondary">
+                    Add an instructor to see them listed here.
+                  </Typography>
+                </Box>
+              </TableCell>
+            </TableRow>
+          ) : (
+            instructors.map(instructor => (
+              <TableRow key={instructor.id} hover>
+                <TableCell>
+                  {instructor.id ?? "—"}
+                </TableCell>
 
-              <td style={{ border: "1px solid #ddd", padding: "10px" }}>
-                {instructor.experience}
-              </td>
+                <TableCell>
+                  <Typography
+                    fontWeight={700}
+                    color="#172b4d"
+                    sx={{
+                      fontSize: 13,
+                      overflowWrap: "anywhere",
+                    }}
+                  >
+                    {instructor.name}
+                  </Typography>
+                </TableCell>
 
-              <td style={{ border: "1px solid #ddd", padding: "10px" }}>
-                {instructor.status ?? "Active"}
-              </td>
+                <TableCell>
+                  {instructor.phone || "—"}
+                </TableCell>
 
-              <td style={{ border: "1px solid #ddd", padding: "10px" }}>
-                <button
-                  onClick={() =>
-                    instructor.id && onEdit(instructor.id)
-                  }
-                  style={{
-                    background: "green",
-                    color: "white",
-                    border: "none",
-                    padding: "6px 10px",
-                    borderRadius: "4px",
-                    marginRight: "8px",
-                    cursor: "pointer",
-                  }}
-                >
-                  ✏ Edit
-                </button>
+                <TableCell>
+                  {instructor.licence || "—"}
+                </TableCell>
 
-                <button
-                  onClick={() =>
-                    instructor.id && onDelete(instructor.id)
-                  }
-                  style={{
-                    background: "red",
-                    color: "white",
-                    border: "none",
-                    padding: "6px 10px",
-                    borderRadius: "4px",
-                    cursor: "pointer",
-                  }}
-                >
-                  🗑 Delete
-                </button>
-              </td>
-            </tr>
-          ))
-        )}
-      </tbody>
-    </table>
+                <TableCell>
+                  {instructor.experience || "—"}
+                </TableCell>
+
+                <TableCell>
+                  <Chip
+                    label={instructor.status || "Active"}
+                    color={
+                      (instructor.status || "Active").toLowerCase() === "active"
+                        ? "success"
+                        : "default"
+                    }
+                    size="small"
+                    sx={{
+                      fontWeight: 700,
+                      height: 24,
+                      fontSize: 11,
+                    }}
+                  />
+                </TableCell>
+
+                <TableCell align="center">
+                  <Box
+                    sx={{
+                      display: "flex",
+                      justifyContent: "center",
+                      alignItems: "center",
+                      gap: 0.5,
+                      flexWrap: "wrap",
+                    }}
+                  >
+                    <Tooltip title="Edit instructor">
+                      <span>
+                        <Button
+                          variant="outlined"
+                          color="primary"
+                          size="small"
+                          startIcon={<EditIcon />}
+                          disabled={instructor.id === undefined}
+                          onClick={() => {
+                            if (instructor.id !== undefined) {
+                              onEdit(instructor.id);
+                            }
+                          }}
+                          sx={{
+                            borderRadius: 2,
+                            fontWeight: 700,
+                            textTransform: "none",
+                            minWidth: 0,
+                            px: 1,
+                            fontSize: 11,
+                          }}
+                        >
+                          Edit
+                        </Button>
+                      </span>
+                    </Tooltip>
+
+                    <Tooltip title="Delete instructor">
+                      <span>
+                        <Button
+                          variant="outlined"
+                          color="error"
+                          size="small"
+                          startIcon={<DeleteIcon />}
+                          disabled={instructor.id === undefined}
+                          onClick={() => {
+                            if (instructor.id !== undefined) {
+                              onDelete(instructor.id);
+                            }
+                          }}
+                          sx={{
+                            borderRadius: 2,
+                            fontWeight: 700,
+                            textTransform: "none",
+                            minWidth: 0,
+                            px: 1,
+                            fontSize: 11,
+                          }}
+                        >
+                          Delete
+                        </Button>
+                      </span>
+                    </Tooltip>
+                  </Box>
+                </TableCell>
+              </TableRow>
+            ))
+          )}
+        </TableBody>
+      </Table>
+    </TableContainer>
   );
 }
 

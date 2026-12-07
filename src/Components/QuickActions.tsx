@@ -1,4 +1,4 @@
-import {
+﻿import {
   Button,
   Stack,
 } from "@mui/material";
@@ -19,7 +19,7 @@ export default function QuickActions() {
         fullWidth
         onClick={() => navigate("/students")}
       >
-        ➕ Add Student
+        âž• Add Student
       </Button>
 
       {/* ======================================
@@ -32,7 +32,7 @@ export default function QuickActions() {
         fullWidth
         onClick={() => navigate("/payments")}
       >
-        💳 New Payment
+         New Payment
       </Button>
 
       {/* ======================================
@@ -45,7 +45,7 @@ export default function QuickActions() {
         fullWidth
         onClick={() => navigate("/lessons")}
       >
-        📅 Book Lesson
+         Book Lesson
       </Button>
 
       {/* ======================================
@@ -58,7 +58,7 @@ export default function QuickActions() {
         fullWidth
         onClick={() => navigate("/vehicles")}
       >
-        🚗 Add Vehicle
+         Add Vehicle
       </Button>
 
       {/* ======================================
@@ -71,7 +71,7 @@ export default function QuickActions() {
         fullWidth
         onClick={() => navigate("/instructors")}
       >
-        👨‍🏫 Add Instructor
+         Add Instructor
       </Button>
 
       {/* ======================================
@@ -83,7 +83,7 @@ export default function QuickActions() {
         fullWidth
         onClick={() => navigate("/reports")}
       >
-        📊 View Reports
+         View Reports
       </Button>
     </Stack>
   );

@@ -1,4 +1,6 @@
+﻿
 import { useState } from "react";
+
 import {
   Table,
   TableHead,
@@ -39,122 +41,113 @@ export default function UserTable({
   const [search, setSearch] = useState("");
 
   const filteredUsers = users.filter((user) => {
-    const value = search.toLowerCase();
+    const value = search.trim().toLowerCase();
 
     return (
-      user.fullname
-        .toLowerCase()
-        .includes(value) ||
-      user.username
-        .toLowerCase()
-        .includes(value) ||
-      user.role
-        .toLowerCase()
-        .includes(value)
+      String(user.fullname || "").toLowerCase().includes(value) ||
+      String(user.username || "").toLowerCase().includes(value) ||
+      String(user.role || "").toLowerCase().includes(value) ||
+      String(user.id).includes(value)
     );
   });
 
   return (
     <>
-      {/* ======================================
-          SEARCH
-      ======================================= */}
-
-      <Box
-        sx={{
-          mb: 2,
-          width: "100%",
-          maxWidth: "100%",
-          minWidth: 0,
-        }}
-      >
+      {/* SEARCH */}
+      <Box sx={{ mb: 2.5, pt: 1, width: "100%" }}>
         <TextField
           fullWidth
-          size="small"
+          size="medium"
           label="Search Users"
           placeholder="Search by name, username or role..."
           value={search}
-          onChange={(e) =>
-            setSearch(e.target.value)
-          }
-          slotProps={{
-            input: {
-              startAdornment: (
-                <InputAdornment position="start">
-                  <SearchIcon color="action" />
-                </InputAdornment>
-              ),
+          onChange={(e) => setSearch(e.target.value)}
+          InputProps={{
+            startAdornment: (
+              <InputAdornment position="start">
+                <SearchIcon color="action" />
+              </InputAdornment>
+            ),
+          }}
+          sx={{
+            "& .MuiOutlinedInput-root": {
+              borderRadius: 2,
+              backgroundColor: "#fff",
             },
           }}
         />
       </Box>
 
-      {/* ======================================
-          TABLE
-      ======================================= */}
-
+      {/* USER TABLE */}
       <Paper
-        elevation={3}
+        elevation={2}
         sx={{
           width: "100%",
-          maxWidth: "100%",
           overflow: "hidden",
+          borderRadius: 2,
         }}
       >
         <TableContainer
           sx={{
             width: "100%",
-            maxWidth: "100%",
-            overflowX: "auto",
-            overflowY: "hidden",
+            overflowX: "hidden",
           }}
         >
           <Table
+            size="medium"
             sx={{
-              minWidth: 700,
+              width: "100%",
+              tableLayout: "fixed",
             }}
           >
             <TableHead>
-              <TableRow>
-                <TableCell
-                  sx={{
-                    minWidth: 70,
-                  }}
-                >
-                  <b>ID</b>
+              <TableRow sx={{ backgroundColor: "#102A50" }}>
+                <TableCell sx={{
+                  color: "#fff",
+                  fontWeight: 700,
+                  width: "9%",
+                  px: 1,
+                }}>
+                  ID
                 </TableCell>
 
-                <TableCell
-                  sx={{
-                    minWidth: 180,
-                  }}
-                >
-                  <b>Full Name</b>
+                <TableCell sx={{
+                  color: "#fff",
+                  fontWeight: 700,
+                  width: "27%",
+                  px: 1,
+                }}>
+                  Full Name
                 </TableCell>
 
-                <TableCell
-                  sx={{
-                    minWidth: 150,
-                  }}
-                >
-                  <b>Username</b>
+                <TableCell sx={{
+                  color: "#fff",
+                  fontWeight: 700,
+                  width: "23%",
+                  px: 1,
+                }}>
+                  Username
                 </TableCell>
 
-                <TableCell
-                  sx={{
-                    minWidth: 140,
-                  }}
-                >
-                  <b>Role</b>
+                <TableCell sx={{
+                  color: "#fff",
+                  fontWeight: 700,
+                  width: "17%",
+                  px: 1,
+                }}>
+                  Role
                 </TableCell>
 
                 <TableCell
                   align="center"
                   sx={{
-                    minWidth: 150,
+                    color: "#fff",
+                    fontWeight: 700,
+                    width: "24%",
+                    px: 1,
                   }}
                 >
-                  <b>Actions</b>
+                  Actions
                 </TableCell>
               </TableRow>
             </TableHead>
@@ -162,23 +155,21 @@ export default function UserTable({
             <TableBody>
               {filteredUsers.length === 0 ? (
                 <TableRow>
-                  <TableCell
-                    colSpan={5}
-                    align="center"
-                  >
+                  <TableCell colSpan={5} align="center" sx={{ py: 4 }}>
                     No users found.
                   </TableCell>
                 </TableRow>
               ) : (
                 filteredUsers.map((user) => (
-                  <TableRow key={user.id}>
-                    <TableCell>
+                  <TableRow key={user.id} hover>
+                    <TableCell sx={{ px: 1 }}>
                       {user.id}
                     </TableCell>
 
                     <TableCell
                       sx={{
-                        whiteSpace: "nowrap",
+                        px: 1,
+                        overflowWrap: "anywhere",
                       }}
                     >
                       {user.fullname}
@@ -186,47 +177,37 @@ export default function UserTable({
 
                     <TableCell
                       sx={{
-                        whiteSpace: "nowrap",
+                        px: 1,
+                        overflowWrap: "anywhere",
                       }}
                     >
                       {user.username}
                     </TableCell>
 
-                    <TableCell
-                      sx={{
-                        whiteSpace: "nowrap",
-                      }}
-                    >
+                    <TableCell sx={{ px: 1 }}>
                       <Chip
                         label={user.role}
                         color="primary"
                         size="small"
+                        sx={{ fontWeight: 600 }}
                       />
                     </TableCell>
 
-                    <TableCell
-                      align="center"
-                      sx={{
-                        minWidth: 150,
-                        whiteSpace: "nowrap",
-                      }}
-                    >
+                    <TableCell align="center" sx={{ px: 0.5 }}>
                       <IconButton
                         color="primary"
-                        onClick={() =>
-                          onEdit(user)
-                        }
+                        onClick={() => onEdit(user)}
                         title="Edit User"
+                        size="small"
                       >
                         <EditIcon />
                       </IconButton>
 
                       <IconButton
                         color="error"
-                        onClick={() =>
-                          onDelete(user)
-                        }
+                        onClick={() => onDelete(user)}
                         title="Delete User"
+                        size="small"
                       >
                         <DeleteIcon />
                       </IconButton>

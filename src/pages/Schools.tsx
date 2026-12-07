@@ -1,4 +1,4 @@
-
+﻿
 import { useEffect, useState } from "react";
 
 import {
@@ -12,17 +12,9 @@ import {
   DialogTitle,
   TextField,
   Typography,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  Paper,
   Select,
   MenuItem,
   FormControl,
-  InputLabel,
   Stack,
   Tooltip,
 } from "@mui/material";
@@ -100,9 +92,6 @@ function getLogoUrl(logo?: string): string {
 function getBookingUrl(bookingCode?: string | null): string {
   if (!bookingCode) return "";
 
-  // Use the current website domain automatically.
-  // Local development uses localhost.
-  // Production uses drivepro-sa.co.za.
   const origin = window.location.origin.replace(/\/+$/, "");
 
   return `${origin}/book-lesson/${encodeURIComponent(bookingCode)}`;
@@ -148,8 +137,10 @@ function shareBookingLink(school: School) {
 export default function Schools() {
   const [schools, setSchools] = useState<School[]>([]);
   const [school, setSchool] = useState<School>({ ...emptySchool });
+
   const [open, setOpen] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
+
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
 
@@ -157,16 +148,12 @@ export default function Schools() {
   const [logoPreview, setLogoPreview] = useState("");
 
   // ========================================
-  // LOAD SCHOOLS ON PAGE OPEN
+  // LOAD SCHOOLS
   // ========================================
 
   useEffect(() => {
     void loadSchools();
   }, []);
-
-  // ========================================
-  // LOAD SCHOOLS
-  // ========================================
 
   async function loadSchools() {
     try {
@@ -184,7 +171,7 @@ export default function Schools() {
   }
 
   // ========================================
-  // RESET LOGO SELECTION
+  // RESET LOGO
   // ========================================
 
   function resetLogo() {
@@ -193,7 +180,7 @@ export default function Schools() {
   }
 
   // ========================================
-  // OPEN ADD FORM
+  // ADD SCHOOL
   // ========================================
 
   function handleAdd() {
@@ -204,7 +191,7 @@ export default function Schools() {
   }
 
   // ========================================
-  // OPEN EDIT FORM
+  // EDIT SCHOOL
   // ========================================
 
   function handleEdit(selectedSchool: School) {
@@ -216,7 +203,7 @@ export default function Schools() {
   }
 
   // ========================================
-  // HANDLE TEXT FIELD CHANGES
+  // HANDLE TEXT CHANGES
   // ========================================
 
   function handleChange(
@@ -231,7 +218,7 @@ export default function Schools() {
   }
 
   // ========================================
-  // SELECT SCHOOL LOGO
+  // LOGO UPLOAD
   // ========================================
 
   function handleLogoChange(
@@ -251,6 +238,10 @@ export default function Schools() {
     if (file.size > 2 * 1024 * 1024) {
       alert("The logo must be 2 MB or smaller.");
       return;
+    }
+
+    if (logoPreview.startsWith("blob:")) {
+      URL.revokeObjectURL(logoPreview);
     }
 
     setLogoFile(file);
@@ -275,7 +266,6 @@ export default function Schools() {
         schoolName: school.schoolName.trim(),
       };
 
-      // Upload a newly selected logo first.
       if (logoFile) {
         const formData = new FormData();
         formData.append("logo", logoFile);
@@ -297,9 +287,11 @@ export default function Schools() {
 
       if (editingId !== null) {
         await api.put(`/schools/${editingId}`, schoolToSave);
+
         alert("School updated successfully.");
       } else {
         await api.post("/schools", schoolToSave);
+
         alert("School added successfully.");
       }
 
@@ -346,31 +338,56 @@ export default function Schools() {
     setOpen(false);
     setSchool({ ...emptySchool });
     setEditingId(null);
+
+    if (logoPreview.startsWith("blob:")) {
+      URL.revokeObjectURL(logoPreview);
+    }
+
     resetLogo();
   }
 
   // ========================================
-  // PAGE
+  // PAGE DESIGN
   // ========================================
 
   return (
-    <Box sx={{ p: 3 }}>
-      {/* HEADER */}
+    <Box
+      sx={{
+        p: { xs: 1.5, sm: 2.5 },
+        width: "100%",
+        maxWidth: "100%",
+        minWidth: 0,
+        boxSizing: "border-box",
+        overflowX: "hidden",
+      }}
+    >
+      {/* PAGE HEADER */}
 
-      <Card sx={{ mb: 3 }}>
+      <Card
+        elevation={0}
+        sx={{
+          mb: 3,
+          borderRadius: 3,
+          border: "1px solid #E5EAF2",
+        }}
+      >
         <CardContent>
-          <Box
-            sx={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              gap: 2,
-              flexWrap: "wrap",
-            }}
+          <Stack
+            direction={{ xs: "column", sm: "row" }}
+            justifyContent="space-between"
+            alignItems={{ xs: "flex-start", sm: "center" }}
+            spacing={2}
           >
-            <Box>
-              <Typography variant="h4" fontWeight="bold">
-                🏫 School Management
+            <Box sx={{ minWidth: 0 }}>
+              <Typography
+                variant="h4"
+                fontWeight={800}
+                sx={{
+                  fontSize: { xs: 23, md: 30 },
+                  color: "#172B4D",
+                }}
+              >
+                School Management
               </Typography>
 
               <Typography color="text.secondary" sx={{ mt: 1 }}>
@@ -382,108 +399,272 @@ export default function Schools() {
               variant="contained"
               startIcon={<AddIcon />}
               onClick={handleAdd}
+              sx={{ flexShrink: 0 }}
             >
               Add School
             </Button>
-          </Box>
+          </Stack>
         </CardContent>
       </Card>
 
-      {/* SCHOOL TABLE */}
+      {/* SCHOOL DIRECTORY */}
 
-      <TableContainer component={Paper}>
-        <Table sx={{ minWidth: 1250 }}>
-          <TableHead>
-            <TableRow>
-              <TableCell><strong>Logo</strong></TableCell>
-              <TableCell><strong>ID</strong></TableCell>
-              <TableCell><strong>School Name</strong></TableCell>
-              <TableCell><strong>Phone</strong></TableCell>
-              <TableCell><strong>Email</strong></TableCell>
-              <TableCell><strong>Registration No.</strong></TableCell>
-              <TableCell><strong>Status</strong></TableCell>
-              <TableCell><strong>Booking Link</strong></TableCell>
-              <TableCell><strong>Actions</strong></TableCell>
-            </TableRow>
-          </TableHead>
+      <Box sx={{ mb: 2 }}>
+        <Typography
+          variant="h6"
+          fontWeight={800}
+          color="#172B4D"
+        >
+          Registered Schools ({schools.length})
+        </Typography>
 
-          <TableBody>
-            {schools.map((item) => {
-              const bookingUrl = getBookingUrl(item.booking_code);
+        <Typography variant="body2" color="text.secondary">
+          Manage school details, status and public booking links.
+        </Typography>
+      </Box>
 
-              return (
-                <TableRow key={item.id}>
-                  <TableCell>
-                    {item.logo ? (
-                      <Box
-                        component="img"
-                        src={getLogoUrl(item.logo)}
-                        alt={`${item.schoolName} logo`}
-                        sx={{
-                          width: 48,
-                          height: 48,
-                          objectFit: "contain",
-                          borderRadius: 1,
-                        }}
-                      />
-                    ) : (
-                      <Typography variant="body2" color="text.secondary">
-                        No logo
-                      </Typography>
-                    )}
-                  </TableCell>
+      {loading ? (
+        <Card sx={{ p: 4, textAlign: "center" }}>
+          Loading schools...
+        </Card>
+      ) : schools.length === 0 ? (
+        <Card sx={{ p: 4, textAlign: "center" }}>
+          <Typography color="text.secondary">
+            No schools found.
+          </Typography>
+        </Card>
+      ) : (
+        <Stack spacing={2}>
+          {schools.map((item) => {
+            const bookingUrl = getBookingUrl(item.booking_code);
 
-                  <TableCell>{item.id}</TableCell>
-                  <TableCell>{item.schoolName}</TableCell>
-                  <TableCell>{item.phone || "-"}</TableCell>
-                  <TableCell>{item.email || "-"}</TableCell>
-                  <TableCell>{item.registrationNumber || "-"}</TableCell>
+            return (
+              <Card
+                key={item.id}
+                elevation={0}
+                sx={{
+                  width: "100%",
+                  minWidth: 0,
+                  border: "1px solid #E5EAF2",
+                  borderRadius: 3,
+                  overflow: "hidden",
+                  boxShadow: "0 3px 12px rgba(16,42,80,0.04)",
+                }}
+              >
+                <CardContent sx={{ p: { xs: 2, md: 2.5 } }}>
+                  {/* SCHOOL NAME AND LOGO */}
 
-                  <TableCell>
-                    <FormControl size="small">
-                      <InputLabel>Status</InputLabel>
-
-                      <Select
-                        value={item.status || "Active"}
-                        label="Status"
-                        onChange={(e) =>
-                          handleStatusChange(item.id!, e.target.value)
-                        }
-                        sx={{ minWidth: 120 }}
-                      >
-                        <MenuItem value="Active">Active</MenuItem>
-                        <MenuItem value="Inactive">Inactive</MenuItem>
-                      </Select>
-                    </FormControl>
-                  </TableCell>
-
-                  {/* SCHOOL-SPECIFIC BOOKING LINK */}
-
-                  <TableCell sx={{ minWidth: 300 }}>
-                    {bookingUrl ? (
-                      <Stack spacing={1}>
-                        <Typography
-                          variant="caption"
+                  <Stack
+                    direction="row"
+                    alignItems="center"
+                    justifyContent="space-between"
+                    spacing={2}
+                    sx={{ mb: 2 }}
+                  >
+                    <Stack
+                      direction="row"
+                      alignItems="center"
+                      spacing={1.5}
+                      sx={{ minWidth: 0 }}
+                    >
+                      {item.logo ? (
+                        <Box
+                          component="img"
+                          src={getLogoUrl(item.logo)}
+                          alt={`${item.schoolName} logo`}
                           sx={{
-                            overflowWrap: "anywhere",
-                            color: "text.secondary",
+                            width: 55,
+                            height: 55,
+                            objectFit: "contain",
+                            border: "1px solid #E5EAF2",
+                            borderRadius: 2,
+                            flexShrink: 0,
+                          }}
+                        />
+                      ) : (
+                        <Box
+                          sx={{
+                            width: 55,
+                            height: 55,
+                            borderRadius: 2,
+                            bgcolor: "#EDF3FF",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            color: "#3267E8",
+                            fontWeight: 800,
+                            flexShrink: 0,
                           }}
                         >
-                          {bookingUrl}
+                          {item.schoolName.charAt(0).toUpperCase()}
+                        </Box>
+                      )}
+
+                      <Box sx={{ minWidth: 0 }}>
+                        <Typography
+                          fontWeight={800}
+                          color="#172B4D"
+                          sx={{ overflowWrap: "anywhere" }}
+                        >
+                          {item.schoolName}
                         </Typography>
+
+                        <Typography
+                          variant="caption"
+                          color="text.secondary"
+                        >
+                          School ID: {item.id}
+                        </Typography>
+                      </Box>
+                    </Stack>
+
+                    <Button
+                      variant="outlined"
+                      size="small"
+                      startIcon={<EditIcon />}
+                      onClick={() => handleEdit(item)}
+                      sx={{ flexShrink: 0 }}
+                    >
+                      Edit
+                    </Button>
+                  </Stack>
+
+                  {/* SCHOOL INFORMATION */}
+
+                  <Box
+                    sx={{
+                      display: "grid",
+                      gridTemplateColumns: {
+                        xs: "1fr",
+                        sm: "repeat(2, minmax(0, 1fr))",
+                        lg: "repeat(3, minmax(0, 1fr))",
+                      },
+                      gap: 2,
+                      py: 2,
+                      borderTop: "1px solid #E5EAF2",
+                      borderBottom: "1px solid #E5EAF2",
+                    }}
+                  >
+                    {[
+                      {
+                        label: "Phone",
+                        value: item.phone || "-",
+                      },
+                      {
+                        label: "Email",
+                        value: item.email || "-",
+                      },
+                      {
+                        label: "Registration Number",
+                        value: item.registrationNumber || "-",
+                      },
+                      {
+                        label: "Address",
+                        value: item.address || "-",
+                      },
+                    ].map((detail) => (
+                      <Box key={detail.label} sx={{ minWidth: 0 }}>
+                        <Typography
+                          variant="caption"
+                          color="text.secondary"
+                          fontWeight={700}
+                        >
+                          {detail.label}
+                        </Typography>
+
+                        <Typography
+                          variant="body2"
+                          sx={{
+                            overflowWrap: "anywhere",
+                            mt: 0.4,
+                          }}
+                        >
+                          {detail.value}
+                        </Typography>
+                      </Box>
+                    ))}
+
+                    {/* STATUS */}
+
+                    <Box sx={{ minWidth: 0 }}>
+                      <Typography
+                        variant="caption"
+                        color="text.secondary"
+                        fontWeight={700}
+                      >
+                        School Status
+                      </Typography>
+
+                      <Box sx={{ mt: 0.5 }}>
+                        <FormControl size="small" fullWidth>
+                          <Select
+                            value={item.status || "Active"}
+                            onChange={(e) => {
+                              if (item.id) {
+                                void handleStatusChange(
+                                  item.id,
+                                  e.target.value
+                                );
+                              }
+                            }}
+                          >
+                            <MenuItem value="Active">Active</MenuItem>
+                            <MenuItem value="Inactive">Inactive</MenuItem>
+                          </Select>
+                        </FormControl>
+                      </Box>
+                    </Box>
+                  </Box>
+
+                  {/* BOOKING LINK */}
+
+                  <Box sx={{ mt: 2 }}>
+                    <Typography
+                      variant="subtitle2"
+                      fontWeight={800}
+                      color="#172B4D"
+                      sx={{ mb: 1 }}
+                    >
+                      Public Booking Link
+                    </Typography>
+
+                    {bookingUrl ? (
+                      <>
+                        <Box
+                          sx={{
+                            bgcolor: "#F4F7FC",
+                            border: "1px solid #E5EAF2",
+                            borderRadius: 2,
+                            p: 1.5,
+                            mb: 1.5,
+                            minWidth: 0,
+                          }}
+                        >
+                          <Typography
+                            variant="body2"
+                            sx={{
+                              overflowWrap: "anywhere",
+                              color: "text.secondary",
+                            }}
+                          >
+                            {bookingUrl}
+                          </Typography>
+                        </Box>
 
                         <Stack
                           direction="row"
                           spacing={1}
-                          flexWrap="wrap"
                           useFlexGap
+                          flexWrap="wrap"
                         >
                           <Tooltip title="Copy booking link">
                             <Button
                               size="small"
                               variant="outlined"
                               startIcon={<ContentCopyIcon />}
-                              onClick={() => void copyBookingLink(bookingUrl)}
+                              onClick={() =>
+                                void copyBookingLink(bookingUrl)
+                              }
                             >
                               Copy
                             </Button>
@@ -494,7 +675,9 @@ export default function Schools() {
                               size="small"
                               variant="outlined"
                               startIcon={<OpenInNewIcon />}
-                              onClick={() => openBookingLink(bookingUrl)}
+                              onClick={() =>
+                                openBookingLink(bookingUrl)
+                              }
                             >
                               Open
                             </Button>
@@ -512,51 +695,19 @@ export default function Schools() {
                             </Button>
                           </Tooltip>
                         </Stack>
-                      </Stack>
+                      </>
                     ) : (
-                      <Typography
-                        variant="body2"
-                        color="error"
-                      >
-                        No booking code available
+                      <Typography color="error" variant="body2">
+                        No booking code available.
                       </Typography>
                     )}
-                  </TableCell>
-
-                  {/* SCHOOL ACTIONS */}
-
-                  <TableCell>
-                    <Button
-                      variant="outlined"
-                      size="small"
-                      startIcon={<EditIcon />}
-                      onClick={() => handleEdit(item)}
-                    >
-                      Edit
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              );
-            })}
-
-            {!loading && schools.length === 0 && (
-              <TableRow>
-                <TableCell colSpan={9} align="center">
-                  No schools found.
-                </TableCell>
-              </TableRow>
-            )}
-
-            {loading && (
-              <TableRow>
-                <TableCell colSpan={9} align="center">
-                  Loading schools...
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-      </TableContainer>
+                  </Box>
+                </CardContent>
+              </Card>
+            );
+          })}
+        </Stack>
+      )}
 
       {/* ADD / EDIT SCHOOL DIALOG */}
 
@@ -625,7 +776,11 @@ export default function Schools() {
           {/* SCHOOL LOGO UPLOAD */}
 
           <Box sx={{ mt: 3 }}>
-            <Typography variant="subtitle1" fontWeight="bold" sx={{ mb: 1 }}>
+            <Typography
+              variant="subtitle1"
+              fontWeight="bold"
+              sx={{ mb: 1 }}
+            >
               Driving School Logo
             </Typography>
 

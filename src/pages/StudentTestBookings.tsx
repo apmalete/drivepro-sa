@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import {
   Box,
   Card,
@@ -195,7 +195,7 @@ export default function StudentTestBookings() {
               variant="h5"
               fontWeight="bold"
             >
-              📝 My Test Bookings
+               My Test Bookings
             </Typography>
 
             <Typography

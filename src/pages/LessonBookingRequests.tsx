@@ -1,9 +1,10 @@
-
+﻿
 import { useCallback, useEffect, useState } from "react";
 import {
   Alert,
   Box,
   Button,
+  Chip,
   CircularProgress,
   Dialog,
   DialogActions,
@@ -14,6 +15,7 @@ import {
   MenuItem,
   Paper,
   Select,
+  Stack,
   Table,
   TableBody,
   TableCell,
@@ -23,6 +25,16 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
+
+import {
+  RefreshCw,
+  CalendarDays,
+  Phone,
+  Mail,
+  ClipboardList,
+  CheckCircle2,
+} from "lucide-react";
+
 import api from "../services/api";
 
 interface RequestedLesson {
@@ -83,20 +95,18 @@ interface ApiError {
   };
 }
 
-const getErrorMessage = (err: unknown, fallback: string): string => {
+const getErrorMessage = (err: unknown, fallback: string) => {
   const error = err as ApiError;
   return error?.response?.data?.message || fallback;
 };
 
-const localDate = (): string => {
+const localDate = () => {
   const now = new Date();
-  const year = now.getFullYear();
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  const day = String(now.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
+
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 };
 
-const formatPrice = (price: number | null | undefined): string =>
+const formatPrice = (price: number | null | undefined) =>
   `R${Number(price || 0).toFixed(2)}`;
 
 const getRequestedLessons = (
@@ -108,38 +118,63 @@ const getRequestedLessons = (
 
   try {
     const parsed: unknown = JSON.parse(schedule);
-    return Array.isArray(parsed) ? (parsed as RequestedLesson[]) : [];
+    return Array.isArray(parsed) ? parsed as RequestedLesson[] : [];
   } catch {
     return [];
   }
 };
 
-const formatDate = (date: string | undefined): string => {
+const formatDate = (date?: string) => {
   if (!date) return "Not provided";
 
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
 
-  if (match) {
-    return `${match[3]}/${match[2]}/${match[1]}`;
-  }
+  return match
+    ? `${match[3]}/${match[2]}/${match[1]}`
+    : date;
+};
 
-  return date;
+const statusColor = (
+  status: BookingRequest["status"]
+): "warning" | "info" | "error" | "success" => {
+  switch (status) {
+    case "Pending":
+      return "warning";
+    case "Contacted":
+      return "info";
+    case "Rejected":
+      return "error";
+    case "Scheduled":
+      return "success";
+  }
+};
+
+const surface = {
+  borderRadius: 3,
+  border: "1px solid #e5eaf2",
+  boxShadow: "0 3px 15px rgba(20,40,80,0.04)",
 };
 
 export default function LessonBookingRequests() {
   const [requests, setRequests] = useState<BookingRequest[]>([]);
   const [instructors, setInstructors] = useState<Instructor[]>([]);
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
+
   const [loading, setLoading] = useState(true);
   const [loadingOptions, setLoadingOptions] = useState(false);
+
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+
   const [updatingId, setUpdatingId] = useState<number | null>(null);
   const [schedulingId, setSchedulingId] = useState<number | null>(null);
+
   const [activeRequest, setActiveRequest] =
     useState<BookingRequest | null>(null);
+
   const [sessionAssignments, setSessionAssignments] =
     useState<SessionAssignment[]>([]);
+
   const [dialogError, setDialogError] = useState("");
 
   const loadRequests = useCallback(async () => {
@@ -148,10 +183,16 @@ export default function LessonBookingRequests() {
 
     try {
       const response = await api.get("/lesson-booking-requests");
-      setRequests(Array.isArray(response.data) ? response.data : []);
-    } catch (err: unknown) {
+
+      setRequests(
+        Array.isArray(response.data) ? response.data : []
+      );
+    } catch (err) {
       setError(
-        getErrorMessage(err, "Could not load lesson booking requests.")
+        getErrorMessage(
+          err,
+          "Could not load lesson booking requests."
+        )
       );
     } finally {
       setLoading(false);
@@ -177,9 +218,12 @@ export default function LessonBookingRequests() {
       );
 
       setNotice(`Request #${requestId} updated to ${status}.`);
+
       await loadRequests();
-    } catch (err: unknown) {
-      setError(getErrorMessage(err, "Could not update this request."));
+    } catch (err) {
+      setError(
+        getErrorMessage(err, "Could not update this request.")
+      );
     } finally {
       setUpdatingId(null);
     }
@@ -192,8 +236,13 @@ export default function LessonBookingRequests() {
     setNotice("");
     setLoadingOptions(true);
 
-    const requestedLessons = getRequestedLessons(request.lesson_schedule);
-    const count = Math.max(1, Number(request.lesson_count || 1));
+    const requestedLessons =
+      getRequestedLessons(request.lesson_schedule);
+
+    const count = Math.max(
+      1,
+      Number(request.lesson_count || 1)
+    );
 
     setSessionAssignments(
       Array.from({ length: count }, (_, index) => {
@@ -204,11 +253,14 @@ export default function LessonBookingRequests() {
             index === 0 && request.preferred_instructor_id
               ? String(request.preferred_instructor_id)
               : "",
+
           vehicleId: "",
+
           lessonDate:
             requested?.requested_date ??
             requested?.date ??
             (index === 0 ? request.requested_date || "" : ""),
+
           lessonTime:
             requested?.requested_time ??
             requested?.time ??
@@ -218,37 +270,45 @@ export default function LessonBookingRequests() {
     );
 
     try {
-      const [instructorResponse, vehicleResponse] = await Promise.all([
-        api.get("/instructors"),
-        api.get("/vehicles"),
-      ]);
+      const [instructorResponse, vehicleResponse] =
+        await Promise.all([
+          api.get("/instructors"),
+          api.get("/vehicles"),
+        ]);
 
-      const instructorRows: Instructor[] = Array.isArray(instructorResponse.data)
-        ? instructorResponse.data
-        : [];
+      const instructorRows: Instructor[] =
+        Array.isArray(instructorResponse.data)
+          ? instructorResponse.data
+          : [];
 
-      const vehicleRows: Vehicle[] = Array.isArray(vehicleResponse.data)
-        ? vehicleResponse.data
-        : [];
+      const vehicleRows: Vehicle[] =
+        Array.isArray(vehicleResponse.data)
+          ? vehicleResponse.data
+          : [];
 
       setInstructors(
         instructorRows.filter(
-          (item) =>
-            String(item.status || "Active").trim().toLowerCase() !==
-            "inactive"
+          item =>
+            String(item.status || "Active")
+              .trim()
+              .toLowerCase() !== "inactive"
         )
       );
 
       setVehicles(
         vehicleRows.filter(
-          (item) =>
-            String(item.status || "Available").trim().toLowerCase() ===
-            "available"
+          item =>
+            String(item.status || "Available")
+              .trim()
+              .toLowerCase() === "available"
         )
       );
-    } catch (err: unknown) {
+    } catch (err) {
       setDialogError(
-        getErrorMessage(err, "Could not load instructors and vehicles.")
+        getErrorMessage(
+          err,
+          "Could not load instructors and vehicles."
+        )
       );
     } finally {
       setLoadingOptions(false);
@@ -260,9 +320,11 @@ export default function LessonBookingRequests() {
     field: keyof SessionAssignment,
     value: string
   ) {
-    setSessionAssignments((previous) =>
+    setSessionAssignments(previous =>
       previous.map((session, i) =>
-        i === index ? { ...session, [field]: value } : session
+        i === index
+          ? { ...session, [field]: value }
+          : session
       )
     );
   }
@@ -284,7 +346,7 @@ export default function LessonBookingRequests() {
 
     if (
       sessionAssignments.some(
-        (session) =>
+        session =>
           !session.instructorId ||
           !session.vehicleId ||
           !session.lessonDate ||
@@ -299,7 +361,7 @@ export default function LessonBookingRequests() {
 
     if (
       sessionAssignments.some(
-        (session) => session.lessonDate < localDate()
+        session => session.lessonDate < localDate()
       )
     ) {
       setDialogError(
@@ -313,11 +375,10 @@ export default function LessonBookingRequests() {
     setError("");
 
     try {
-      // IMPORTANT: The backend expects session_assignments, not sessions.
       const response = await api.post(
         `/lesson-booking-requests/${activeRequest.id}/schedule`,
         {
-          session_assignments: sessionAssignments.map((session) => ({
+          session_assignments: sessionAssignments.map(session => ({
             instructor_id: Number(session.instructorId),
             vehicle_id: Number(session.vehicleId),
             lesson_date: session.lessonDate,
@@ -328,282 +389,651 @@ export default function LessonBookingRequests() {
 
       setNotice(
         response.data?.message ||
-          `Request #${activeRequest.id} scheduled successfully.`
+        `Request #${activeRequest.id} scheduled successfully.`
       );
 
       setActiveRequest(null);
+
       await loadRequests();
-    } catch (err: unknown) {
+    } catch (err) {
       setDialogError(
-        getErrorMessage(err, "Could not schedule the lessons.")
+        getErrorMessage(
+          err,
+          "Could not schedule the lessons."
+        )
       );
     } finally {
       setSchedulingId(null);
     }
   }
 
-  const renderRequestedSchedule = (request: BookingRequest) => {
-    const lessons = getRequestedLessons(request.lesson_schedule);
-    const lessonCount = Number(request.lesson_count || 1);
+  const renderRequestedSchedule = (
+    request: BookingRequest
+  ) => {
+    const lessons =
+      getRequestedLessons(request.lesson_schedule);
+
+    const count = Number(request.lesson_count || 1);
 
     if (lessons.length > 0) {
       return (
-        <Box sx={{ mt: 1 }}>
+        <Stack spacing={1} sx={{ mt: 1 }}>
           {lessons.map((lesson, index) => (
-            <Paper
-              key={`${request.id}-lesson-${index}`}
-              variant="outlined"
-              sx={{ p: 1, mb: 1, bgcolor: "background.default" }}
+            <Box
+              key={`${request.id}-${index}`}
+              sx={{
+                bgcolor: "#f5f7fb",
+                borderRadius: 2,
+                p: 1.2,
+              }}
             >
-              <Typography variant="body2" fontWeight={700}>
+              <Typography variant="caption" fontWeight={700}>
                 Lesson {lesson.lesson_number ?? index + 1}
               </Typography>
 
               <Typography variant="body2">
-                Date: {formatDate(lesson.requested_date ?? lesson.date)}
+                {formatDate(
+                  lesson.requested_date ?? lesson.date
+                )}
               </Typography>
 
-              <Typography variant="body2" color="text.secondary">
-                Time: {lesson.requested_time ?? lesson.time ?? "Not provided"}
+              <Typography
+                variant="caption"
+                color="text.secondary"
+              >
+                {lesson.requested_time ??
+                  lesson.time ??
+                  "Not provided"}
               </Typography>
-            </Paper>
+            </Box>
           ))}
 
-          {lessons.length < lessonCount && (
-            <Typography variant="caption" color="warning.main">
-              Only {lessons.length} of {lessonCount} requested sessions
-              were returned by the server.
+          {lessons.length < count && (
+            <Typography
+              variant="caption"
+              color="warning.main"
+            >
+              Only {lessons.length} of {count} requested sessions were returned.
             </Typography>
           )}
-        </Box>
+        </Stack>
       );
     }
 
     return (
       <Box sx={{ mt: 1 }}>
         <Typography variant="body2">
-          First preferred date: {formatDate(request.requested_date)}
+          {formatDate(request.requested_date)} ·{" "}
+          {request.requested_time || "Time not provided"}
         </Typography>
 
-        <Typography variant="body2" color="text.secondary">
-          First preferred time: {request.requested_time || "Not provided"}
-        </Typography>
-
-        {lessonCount > 1 && (
+        {count > 1 && (
           <Typography
             variant="caption"
             color="warning.main"
-            display="block"
-            sx={{ mt: 1 }}
           >
-            Full schedule unavailable. Confirm the remaining dates and times
-            with the customer.
+            Confirm remaining dates with the customer.
           </Typography>
         )}
       </Box>
     );
   };
 
+  const pending = requests.filter(
+    r => r.status === "Pending"
+  ).length;
+
+  const contacted = requests.filter(
+    r => r.status === "Contacted"
+  ).length;
+
+  const scheduled = requests.filter(
+    r => r.status === "Scheduled"
+  ).length;
+
+  const rejected = requests.filter(
+    r => r.status === "Rejected"
+  ).length;
+
   return (
-    <Box sx={{ p: { xs: 2, md: 3 }, maxWidth: 1500, mx: "auto" }}>
+    <Box
+      sx={{
+        minHeight: "100vh",
+        bgcolor: "#f4f7fb",
+        p: { xs: 2, md: 4 },
+        boxSizing: "border-box",
+        width: "100%",
+        minWidth: 0,
+      }}
+    >
       <Box
         sx={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          gap: 2,
-          flexWrap: "wrap",
-          mb: 3,
+          maxWidth: 1600,
+          width: "100%",
+          mx: "auto",
+          minWidth: 0,
         }}
       >
-        <Box>
-          <Typography variant="h4" fontWeight={700}>
-            Public Lesson Requests
-          </Typography>
+        {/* PAGE HEADER */}
 
-          <Typography color="text.secondary" sx={{ mt: 1 }}>
-            Review lesson packages and each customer's preferred dates and
-            times before confirming availability.
-          </Typography>
+        <Box
+          sx={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            flexWrap: "wrap",
+            gap: 2,
+            mb: 4,
+          }}
+        >
+          <Box>
+            <Typography
+              variant="h4"
+              fontWeight={800}
+              color="#172b4d"
+            >
+              Public Lesson Requests
+            </Typography>
+
+            <Typography
+              color="text.secondary"
+              sx={{ mt: 0.8 }}
+            >
+              Manage customer enquiries, preferred schedules and lesson bookings.
+            </Typography>
+          </Box>
+
+          <Button
+            variant="contained"
+            startIcon={<RefreshCw size={17} />}
+            onClick={() => void loadRequests()}
+            disabled={loading}
+            sx={{
+              bgcolor: "#173b70",
+              borderRadius: 2,
+              px: 3,
+              py: 1.2,
+              "&:hover": {
+                bgcolor: "#102c55",
+              },
+            }}
+          >
+            Refresh requests
+          </Button>
         </Box>
 
-        <Button
-          variant="outlined"
-          onClick={() => void loadRequests()}
-          disabled={loading}
+        {error && (
+          <Alert severity="error" sx={{ mb: 2 }}>
+            {error}
+          </Alert>
+        )}
+
+        {notice && (
+          <Alert severity="success" sx={{ mb: 2 }}>
+            {notice}
+          </Alert>
+        )}
+
+        {/* SUMMARY CARDS */}
+
+        <Box
+          sx={{
+            display: "grid",
+            gridTemplateColumns: {
+              xs: "1fr 1fr",
+              md: "repeat(4, 1fr)",
+            },
+            gap: 2,
+            mb: 3,
+          }}
         >
-          Refresh requests
-        </Button>
+          {[
+            {
+              label: "Total requests",
+              value: requests.length,
+              color: "#173b70",
+            },
+            {
+              label: "Pending",
+              value: pending,
+              color: "#b7791f",
+            },
+            {
+              label: "Contacted",
+              value: contacted,
+              color: "#2563a6",
+            },
+            {
+              label: "Scheduled",
+              value: scheduled,
+              color: "#16834b",
+            },
+          ].map(item => (
+            <Paper
+              key={item.label}
+              sx={{
+                ...surface,
+                p: 2.5,
+              }}
+            >
+              <Typography
+                color="text.secondary"
+                variant="body2"
+              >
+                {item.label}
+              </Typography>
+
+              <Typography
+                variant="h4"
+                fontWeight={800}
+                sx={{
+                  color: item.color,
+                  mt: 1,
+                }}
+              >
+                {item.value}
+              </Typography>
+            </Paper>
+          ))}
+        </Box>
+
+        {/* OVERVIEW */}
+
+        <Paper
+          sx={{
+            ...surface,
+            p: 2.5,
+            mb: 3,
+          }}
+        >
+          <Stack
+            direction="row"
+            spacing={1}
+            alignItems="center"
+          >
+            <ClipboardList
+              size={20}
+              color="#173b70"
+            />
+
+            <Typography
+              fontWeight={700}
+              color="#172b4d"
+            >
+              Booking request overview
+            </Typography>
+          </Stack>
+
+          <Typography
+            variant="body2"
+            color="text.secondary"
+            sx={{ mt: 1 }}
+          >
+            Review customer details and preferred dates. Confirm instructor and vehicle availability before scheduling.
+          </Typography>
+
+          <Stack
+            direction="row"
+            spacing={1}
+            sx={{ mt: 2 }}
+            flexWrap="wrap"
+          >
+            <Chip
+              label={`${pending} pending`}
+              color="warning"
+              size="small"
+            />
+
+            <Chip
+              label={`${contacted} contacted`}
+              color="info"
+              size="small"
+            />
+
+            <Chip
+              label={`${scheduled} scheduled`}
+              color="success"
+              size="small"
+            />
+
+            <Chip
+              label={`${rejected} rejected`}
+              color="error"
+              size="small"
+            />
+          </Stack>
+        </Paper>
+
+        {/* CUSTOMER REQUESTS */}
+
+        <Paper
+          sx={{
+            ...surface,
+            overflow: "hidden",
+            width: "100%",
+            minWidth: 0,
+          }}
+        >
+          <Box
+            sx={{
+              p: 2.5,
+              borderBottom: "1px solid #e8edf4",
+              textAlign: "center",
+            }}
+          >
+            <Typography
+              variant="h6"
+              fontWeight={800}
+              color="#172b4d"
+            >
+              Customer requests
+            </Typography>
+
+            <Typography
+              variant="body2"
+              color="text.secondary"
+            >
+              {requests.length} request(s) received
+            </Typography>
+          </Box>
+
+          {loading ? (
+            <Box
+              sx={{
+                display: "flex",
+                justifyContent: "center",
+                p: 7,
+              }}
+            >
+              <CircularProgress />
+            </Box>
+          ) : requests.length === 0 ? (
+            <Box
+              sx={{
+                textAlign: "center",
+                p: 7,
+              }}
+            >
+              <ClipboardList
+                size={38}
+                color="#94a3b8"
+              />
+
+              <Typography
+                fontWeight={700}
+                sx={{ mt: 2 }}
+              >
+                No booking requests found
+              </Typography>
+
+              <Typography
+                color="text.secondary"
+                variant="body2"
+                sx={{ mt: 1 }}
+              >
+                New customer requests will appear here.
+              </Typography>
+            </Box>
+          ) : (
+            <TableContainer
+              sx={{
+                width: "100%",
+                maxWidth: "100%",
+                overflowX: "auto",
+                overflowY: "visible",
+                WebkitOverflowScrolling: "touch",
+
+                "&::-webkit-scrollbar": {
+                  height: "9px",
+                },
+
+                "&::-webkit-scrollbar-thumb": {
+                  backgroundColor: "#b8c5d6",
+                  borderRadius: "10px",
+                },
+
+                "&::-webkit-scrollbar-track": {
+                  backgroundColor: "#f1f5f9",
+                },
+              }}
+            >
+              <Table
+                sx={{
+                  width: "100%",
+                  minWidth: 1100,
+                  tableLayout: "auto",
+
+                  "& th": {
+                    whiteSpace: "nowrap",
+                    padding: "14px 12px",
+                  },
+
+                  "& td": {
+                    padding: "14px 12px",
+                    verticalAlign: "top",
+                  },
+                }}
+              >
+                <TableHead>
+                  <TableRow sx={{ bgcolor: "#f7f9fc" }}>
+                    {[
+                      "Customer",
+                      "Contact details",
+                      "Package & schedule",
+                      "Instructor",
+                      "Notes",
+                      "Status",
+                      "Update",
+                      "Action",
+                    ].map(label => (
+                      <TableCell
+                        key={label}
+                        sx={{
+                          fontWeight: 800,
+                          color: "#52627a",
+                          fontSize: 12,
+                          textTransform: "uppercase",
+                        }}
+                      >
+                        {label}
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                </TableHead>
+
+                <TableBody>
+                  {requests.map(request => {
+                    const count = Number(
+                      request.lesson_count || 1
+                    );
+
+                    return (
+                      <TableRow
+                        key={request.id}
+                        hover
+                      >
+                        <TableCell sx={{ minWidth: 150 }}>
+                          <Typography fontWeight={700}>
+                            {request.customer_name}
+                          </Typography>
+
+                          <Typography
+                            variant="caption"
+                            color="text.secondary"
+                          >
+                            Request #{request.id}
+                          </Typography>
+
+                          {request.lesson_id && (
+                            <Typography
+                              display="block"
+                              variant="caption"
+                              color="success.main"
+                            >
+                              Lesson #{request.lesson_id}
+                            </Typography>
+                          )}
+                        </TableCell>
+
+                        <TableCell sx={{ minWidth: 170 }}>
+                          <Stack spacing={0.7}>
+                            <Stack
+                              direction="row"
+                              spacing={1}
+                              alignItems="center"
+                            >
+                              <Phone size={14} />
+
+                              <Typography variant="body2">
+                                {request.customer_phone}
+                              </Typography>
+                            </Stack>
+
+                            {request.customer_email && (
+                              <Stack
+                                direction="row"
+                                spacing={1}
+                                alignItems="center"
+                              >
+                                <Mail size={14} />
+
+                                <Typography variant="body2">
+                                  {request.customer_email}
+                                </Typography>
+                              </Stack>
+                            )}
+                          </Stack>
+                        </TableCell>
+
+                        <TableCell sx={{ minWidth: 220 }}>
+                          <Typography fontWeight={700}>
+                            {request.service_name ||
+                              "Driving lesson package"}
+                          </Typography>
+
+                          <Typography variant="body2">
+                            {count}{" "}
+                            {count === 1 ? "lesson" : "lessons"}
+                          </Typography>
+
+                          <Typography
+                            color="success.main"
+                            fontWeight={800}
+                          >
+                            {formatPrice(request.total_price)}
+                          </Typography>
+
+                          {renderRequestedSchedule(request)}
+                        </TableCell>
+
+                        <TableCell sx={{ minWidth: 130 }}>
+                          {request.preferred_instructor_name ||
+                            "Any available"}
+                        </TableCell>
+
+                        <TableCell
+                          sx={{
+                            minWidth: 150,
+                            maxWidth: 220,
+                          }}
+                        >
+                          <Typography
+                            variant="body2"
+                            sx={{
+                              whiteSpace: "normal",
+                              overflowWrap: "anywhere",
+                            }}
+                          >
+                            {request.customer_notes || "—"}
+                          </Typography>
+                        </TableCell>
+
+                        <TableCell>
+                          <Chip
+                            label={request.status}
+                            color={statusColor(request.status)}
+                            size="small"
+                            sx={{ fontWeight: 700 }}
+                          />
+                        </TableCell>
+
+                        <TableCell sx={{ minWidth: 140 }}>
+                          <Select
+                            fullWidth
+                            size="small"
+                            value={request.status}
+                            disabled={
+                              updatingId === request.id ||
+                              request.status === "Scheduled"
+                            }
+                            onChange={event =>
+                              void updateStatus(
+                                request.id,
+                                event.target.value as
+                                  | "Pending"
+                                  | "Contacted"
+                                  | "Rejected"
+                              )
+                            }
+                          >
+                            <MenuItem value="Pending">
+                              Pending
+                            </MenuItem>
+
+                            <MenuItem value="Contacted">
+                              Contacted
+                            </MenuItem>
+
+                            <MenuItem value="Rejected">
+                              Rejected
+                            </MenuItem>
+
+                            {request.status === "Scheduled" && (
+                              <MenuItem value="Scheduled">
+                                Scheduled
+                              </MenuItem>
+                            )}
+                          </Select>
+                        </TableCell>
+
+                        <TableCell sx={{ minWidth: 145 }}>
+                          <Button
+                            variant="contained"
+                            size="small"
+                            disabled={
+                              request.status === "Rejected" ||
+                              request.status === "Scheduled" ||
+                              schedulingId === request.id
+                            }
+                            onClick={() =>
+                              void openScheduleDialog(request)
+                            }
+                            sx={{
+                              bgcolor: "#173b70",
+                              borderRadius: 2,
+                              whiteSpace: "nowrap",
+
+                              "&:hover": {
+                                bgcolor: "#102c55",
+                              },
+                            }}
+                          >
+                            {request.status === "Scheduled"
+                              ? "Scheduled"
+                              : "Schedule"}
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </Table>
+            </TableContainer>
+          )}
+        </Paper>
       </Box>
 
-      {error && (
-        <Alert severity="error" sx={{ mb: 2 }}>
-          {error}
-        </Alert>
-      )}
-
-      {notice && (
-        <Alert severity="success" sx={{ mb: 2 }}>
-          {notice}
-        </Alert>
-      )}
-
-      <Paper variant="outlined" sx={{ p: 2, mb: 2 }}>
-        <Typography>
-          Total requests: <strong>{requests.length}</strong>
-        </Typography>
-
-        <Typography color="text.secondary" variant="body2" sx={{ mt: 0.5 }}>
-          Package requests must be fully scheduled before being marked
-          Scheduled.
-        </Typography>
-      </Paper>
-
-      {loading ? (
-        <Box sx={{ display: "flex", justifyContent: "center", p: 6 }}>
-          <CircularProgress />
-        </Box>
-      ) : requests.length === 0 ? (
-        <Paper variant="outlined" sx={{ p: 4, textAlign: "center" }}>
-          <Typography variant="h6">No booking requests found</Typography>
-
-          <Typography color="text.secondary" sx={{ mt: 1 }}>
-            New requests for your driving school will appear here.
-          </Typography>
-        </Paper>
-      ) : (
-        <TableContainer component={Paper} variant="outlined">
-          <Table size="small">
-            <TableHead>
-              <TableRow>
-                <TableCell>Customer</TableCell>
-                <TableCell>Contact details</TableCell>
-                <TableCell>Requested package and preferred schedule</TableCell>
-                <TableCell>Preferred instructor</TableCell>
-                <TableCell>Notes</TableCell>
-                <TableCell>Status</TableCell>
-                <TableCell>Update status</TableCell>
-                <TableCell>Schedule</TableCell>
-              </TableRow>
-            </TableHead>
-
-            <TableBody>
-              {requests.map((request) => {
-                const lessonCount = Number(request.lesson_count || 1);
-
-                return (
-                  <TableRow key={request.id} hover>
-                    <TableCell>
-                      <Typography fontWeight={600}>
-                        {request.customer_name}
-                      </Typography>
-
-                      <Typography variant="caption" color="text.secondary">
-                        Request #{request.id}
-                      </Typography>
-
-                      {request.lesson_id && (
-                        <Typography
-                          display="block"
-                          variant="caption"
-                          color="success.main"
-                        >
-                          Lesson #{request.lesson_id}
-                        </Typography>
-                      )}
-                    </TableCell>
-
-                    <TableCell>
-                      <Typography>{request.customer_phone}</Typography>
-
-                      {request.customer_email && (
-                        <Typography variant="body2" color="text.secondary">
-                          {request.customer_email}
-                        </Typography>
-                      )}
-                    </TableCell>
-
-                    <TableCell sx={{ minWidth: 260 }}>
-                      {request.service_name && (
-                        <Typography fontWeight={700} sx={{ mb: 1 }}>
-                          {request.service_name}
-                        </Typography>
-                      )}
-
-                      <Typography fontWeight={700}>
-                        {lessonCount}{" "}
-                        {lessonCount === 1 ? "lesson" : "lessons"}
-                      </Typography>
-
-                      <Typography color="success.main" fontWeight={700}>
-                        Total: {formatPrice(request.total_price)}
-                      </Typography>
-
-                      {renderRequestedSchedule(request)}
-                    </TableCell>
-
-                    <TableCell>
-                      {request.preferred_instructor_name || "Any available"}
-                    </TableCell>
-
-                    <TableCell sx={{ minWidth: 150, maxWidth: 240 }}>
-                      {request.customer_notes || "—"}
-                    </TableCell>
-
-                    <TableCell>{request.status}</TableCell>
-
-                    <TableCell sx={{ minWidth: 145 }}>
-                      <Select
-                        fullWidth
-                        size="small"
-                        value={request.status}
-                        disabled={
-                          updatingId === request.id ||
-                          request.status === "Scheduled"
-                        }
-                        onChange={(event) =>
-                          void updateStatus(
-                            request.id,
-                            event.target.value as
-                              | "Pending"
-                              | "Contacted"
-                              | "Rejected"
-                          )
-                        }
-                      >
-                        <MenuItem value="Pending">Pending</MenuItem>
-                        <MenuItem value="Contacted">Contacted</MenuItem>
-                        <MenuItem value="Rejected">Rejected</MenuItem>
-
-                        {request.status === "Scheduled" && (
-                          <MenuItem value="Scheduled">Scheduled</MenuItem>
-                        )}
-                      </Select>
-                    </TableCell>
-
-                    <TableCell sx={{ minWidth: 150 }}>
-                      <Button
-                        variant="contained"
-                        size="small"
-                        disabled={
-                          request.status === "Rejected" ||
-                          request.status === "Scheduled" ||
-                          schedulingId === request.id
-                        }
-                        onClick={() => void openScheduleDialog(request)}
-                      >
-                        {request.status === "Scheduled"
-                          ? "Scheduled"
-                          : "Schedule lessons"}
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
-        </TableContainer>
-      )}
+      {/* SCHEDULING DIALOG */}
 
       <Dialog
         open={Boolean(activeRequest)}
@@ -616,55 +1046,106 @@ export default function LessonBookingRequests() {
         fullWidth
         maxWidth="md"
       >
-        <DialogTitle>Schedule package lessons</DialogTitle>
+        <DialogTitle
+          sx={{
+            bgcolor: "#173b70",
+            color: "white",
+            py: 2.5,
+          }}
+        >
+          <Typography
+            variant="h6"
+            fontWeight={800}
+          >
+            Schedule package lessons
+          </Typography>
 
-        <DialogContent>
+          <Typography
+            variant="body2"
+            sx={{ color: "#dbeafe" }}
+          >
+            Assign an instructor, vehicle, date and time to each lesson.
+          </Typography>
+        </DialogTitle>
+
+        <DialogContent
+          sx={{
+            bgcolor: "#f7f9fc",
+            pt: 3,
+          }}
+        >
           {activeRequest && (
-            <Box sx={{ pt: 1, display: "grid", gap: 2 }}>
-              <Typography>
-                Learner: <strong>{activeRequest.customer_name}</strong>
-              </Typography>
-
-              <Typography color="text.secondary" variant="body2">
-                Phone: {activeRequest.customer_phone}
-              </Typography>
-
-              <Paper variant="outlined" sx={{ p: 2 }}>
-                {activeRequest.service_name && (
-                  <Typography fontWeight={700} sx={{ mb: 1 }}>
-                    Package: {activeRequest.service_name}
-                  </Typography>
-                )}
-
-                <Typography fontWeight={700}>
-                  {Number(activeRequest.lesson_count || 1)}{" "}
-                  {Number(activeRequest.lesson_count || 1) === 1
-                    ? "lesson"
-                    : "lessons"}
+            <Box
+              sx={{
+                display: "grid",
+                gap: 2,
+                pt: 1,
+              }}
+            >
+              <Paper
+                sx={{
+                  ...surface,
+                  p: 2,
+                }}
+              >
+                <Typography
+                  fontWeight={800}
+                  color="#172b4d"
+                >
+                  {activeRequest.customer_name}
                 </Typography>
 
-                <Typography color="success.main" fontWeight={700}>
-                  Total: {formatPrice(activeRequest.total_price)}
+                <Typography
+                  variant="body2"
+                  color="text.secondary"
+                >
+                  {activeRequest.customer_phone}
                 </Typography>
 
-                <Typography variant="body2" fontWeight={700} sx={{ mt: 2 }}>
-                  Customer's preferred dates and times
+                <Typography
+                  variant="body2"
+                  sx={{ mt: 1 }}
+                >
+                  {activeRequest.service_name ||
+                    "Driving lesson package"}{" "}
+                  · {activeRequest.lesson_count} lessons
+                </Typography>
+
+                <Typography
+                  fontWeight={800}
+                  color="success.main"
+                >
+                  {formatPrice(activeRequest.total_price)}
+                </Typography>
+
+                <Typography
+                  fontWeight={700}
+                  sx={{ mt: 2 }}
+                >
+                  Customer's preferred schedule
                 </Typography>
 
                 {renderRequestedSchedule(activeRequest)}
               </Paper>
 
               <Alert severity="info">
-                Select an instructor, vehicle, date and time for every session.
-                Confirm availability before scheduling the package.
+                Confirm availability before scheduling the complete package.
               </Alert>
 
               {dialogError && (
-                <Alert severity="error">{dialogError}</Alert>
+                <Alert severity="error">
+                  {dialogError}
+                </Alert>
               )}
 
               {loadingOptions ? (
-                <Box sx={{ display: "flex", justifyContent: "center", p: 3 }}>
+                <Box
+                  sx={{
+                    display: "flex",
+                    justifyContent: "center",
+                    p: 3,
+                  }}
+                >
                   <CircularProgress />
                 </Box>
               ) : (
@@ -683,104 +1164,146 @@ export default function LessonBookingRequests() {
 
                   {sessionAssignments.map((session, index) => (
                     <Paper
-                      key={`${activeRequest.id}-assignment-${index}`}
-                      variant="outlined"
-                      sx={{ p: 2, display: "grid", gap: 2 }}
+                      key={`${activeRequest.id}-${index}`}
+                      sx={{
+                        ...surface,
+                        p: 2.5,
+                      }}
                     >
-                      <Typography fontWeight={700}>
-                        Lesson {index + 1} of {sessionAssignments.length}
-                      </Typography>
+                      <Stack
+                        direction="row"
+                        spacing={1}
+                        alignItems="center"
+                        sx={{ mb: 2 }}
+                      >
+                        <CalendarDays
+                          size={19}
+                          color="#173b70"
+                        />
 
-                      <FormControl fullWidth required>
-                        <InputLabel id={`instructor-label-${index}`}>
-                          Instructor
-                        </InputLabel>
+                        <Typography
+                          fontWeight={800}
+                          color="#173b70"
+                        >
+                          Lesson {index + 1} of{" "}
+                          {sessionAssignments.length}
+                        </Typography>
+                      </Stack>
 
-                        <Select
-                          labelId={`instructor-label-${index}`}
-                          label="Instructor"
-                          value={session.instructorId}
-                          onChange={(event) =>
+                      <Stack spacing={2}>
+                        <FormControl
+                          fullWidth
+                          required
+                        >
+                          <InputLabel
+                            id={`instructor-label-${index}`}
+                          >
+                            Instructor
+                          </InputLabel>
+
+                          <Select
+                            labelId={`instructor-label-${index}`}
+                            label="Instructor"
+                            value={session.instructorId}
+                            onChange={event =>
+                              updateSessionAssignment(
+                                index,
+                                "instructorId",
+                                event.target.value
+                              )
+                            }
+                          >
+                            {instructors.map(instructor => (
+                              <MenuItem
+                                key={instructor.id}
+                                value={String(instructor.id)}
+                              >
+                                {instructor.name}
+                              </MenuItem>
+                            ))}
+                          </Select>
+                        </FormControl>
+
+                        <FormControl
+                          fullWidth
+                          required
+                        >
+                          <InputLabel
+                            id={`vehicle-label-${index}`}
+                          >
+                            Vehicle
+                          </InputLabel>
+
+                          <Select
+                            labelId={`vehicle-label-${index}`}
+                            label="Vehicle"
+                            value={session.vehicleId}
+                            onChange={event =>
+                              updateSessionAssignment(
+                                index,
+                                "vehicleId",
+                                event.target.value
+                              )
+                            }
+                          >
+                            {vehicles.map(vehicle => (
+                              <MenuItem
+                                key={vehicle.id}
+                                value={String(vehicle.id)}
+                              >
+                                {vehicle.registration}
+
+                                {vehicle.make
+                                  ? ` - ${vehicle.make}`
+                                  : ""}
+
+                                {vehicle.model
+                                  ? ` ${vehicle.model}`
+                                  : ""}
+                              </MenuItem>
+                            ))}
+                          </Select>
+                        </FormControl>
+
+                        <TextField
+                          label="Lesson date"
+                          type="date"
+                          value={session.lessonDate}
+                          onChange={event =>
                             updateSessionAssignment(
                               index,
-                              "instructorId",
+                              "lessonDate",
                               event.target.value
                             )
                           }
-                        >
-                          {instructors.map((instructor) => (
-                            <MenuItem
-                              key={instructor.id}
-                              value={String(instructor.id)}
-                            >
-                              {instructor.name}
-                            </MenuItem>
-                          ))}
-                        </Select>
-                      </FormControl>
+                          inputProps={{
+                            min: localDate(),
+                          }}
+                          InputLabelProps={{
+                            shrink: true,
+                          }}
+                          required
+                          fullWidth
+                        />
 
-                      <FormControl fullWidth required>
-                        <InputLabel id={`vehicle-label-${index}`}>
-                          Vehicle
-                        </InputLabel>
-
-                        <Select
-                          labelId={`vehicle-label-${index}`}
-                          label="Vehicle"
-                          value={session.vehicleId}
-                          onChange={(event) =>
+                        <TextField
+                          label="Lesson time"
+                          type="time"
+                          value={session.lessonTime}
+                          onChange={event =>
                             updateSessionAssignment(
                               index,
-                              "vehicleId",
+                              "lessonTime",
                               event.target.value
                             )
                           }
-                        >
-                          {vehicles.map((vehicle) => (
-                            <MenuItem
-                              key={vehicle.id}
-                              value={String(vehicle.id)}
-                            >
-                              {vehicle.registration}
-                              {vehicle.make ? ` - ${vehicle.make}` : ""}
-                              {vehicle.model ? ` ${vehicle.model}` : ""}
-                            </MenuItem>
-                          ))}
-                        </Select>
-                      </FormControl>
-
-                      <TextField
-                        label="Lesson date"
-                        type="date"
-                        value={session.lessonDate}
-                        onChange={(event) =>
-                          updateSessionAssignment(
-                            index,
-                            "lessonDate",
-                            event.target.value
-                          )
-                        }
-                        inputProps={{ min: localDate() }}
-                        InputLabelProps={{ shrink: true }}
-                        required
-                        fullWidth
-                      />
-
-                      <TextField
-                        label="Lesson time"
-                        type="time"
-                        value={session.lessonTime}
-                        onChange={(event) =>
-                          updateSessionAssignment(
-                            index,
-                            "lessonTime",
-                            event.target.value
-                          )
-                        }
-                        InputLabelProps={{ shrink: true }}
-                        required
-                        fullWidth
-                      />
+                          InputLabelProps={{
+                            shrink: true,
+                          }}
+                          required
+                          fullWidth
+                        />
+                      </Stack>
                     </Paper>
                   ))}
                 </>
@@ -789,7 +1312,12 @@ export default function LessonBookingRequests() {
           )}
         </DialogContent>
 
-        <DialogActions sx={{ p: 2 }}>
+        <DialogActions
+          sx={{
+            bgcolor: "white",
+            p: 2,
+          }}
+        >
           <Button
             onClick={() => {
               if (schedulingId === null) {
@@ -812,6 +1340,17 @@ export default function LessonBookingRequests() {
               vehicles.length === 0 ||
               sessionAssignments.length === 0
             }
+            startIcon={
+              <CheckCircle2 size={17} />
+            }
+            sx={{
+              bgcolor: "#173b70",
+              px: 3,
+
+              "&:hover": {
+                bgcolor: "#102c55",
+              },
+            }}
           >
             {schedulingId !== null
               ? "Scheduling..."

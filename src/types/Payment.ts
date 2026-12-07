@@ -1,4 +1,4 @@
-export interface Payment {
+﻿export interface Payment {
   id?: number;
 
   receiptNo: string;

@@ -1,23 +1,33 @@
-
+﻿
 import { useEffect, useState } from "react";
 import axios from "axios";
+import api from "../services/api";
+
 import {
   Alert,
+  Avatar,
   Box,
   Button,
+  Chip,
   CircularProgress,
   FormControl,
   InputLabel,
+  LinearProgress,
   MenuItem,
+  Paper,
   Select,
+  Stack,
   TextField,
   Typography,
-  Paper,
 } from "@mui/material";
 
-// Use the configured production API URL.
-// If the frontend and backend share the same domain, use relative URLs.
-const API = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
+import DashboardRoundedIcon from "@mui/icons-material/DashboardRounded";
+import SchoolRoundedIcon from "@mui/icons-material/SchoolRounded";
+import TrendingUpRoundedIcon from "@mui/icons-material/TrendingUpRounded";
+import CheckCircleRoundedIcon from "@mui/icons-material/CheckCircleRounded";
+import DirectionsCarRoundedIcon from "@mui/icons-material/DirectionsCarRounded";
+import SaveRoundedIcon from "@mui/icons-material/SaveRounded";
+import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
 
 const skills = [
   "Moving off and stopping",
@@ -52,27 +62,61 @@ type Assessment = {
   comments?: string;
 };
 
+type MessageType = "success" | "error" | "info" | "warning";
+
 function getList<T>(data: any, keys: string[] = []): T[] {
   if (Array.isArray(data)) return data;
 
   for (const key of keys) {
-    if (Array.isArray(data?.[key])) return data[key];
+    if (Array.isArray(data?.[key])) {
+      return data[key];
+    }
   }
 
   return [];
 }
 
+const emptyProgress = (): Record<string, SkillProgress> => {
+  const result: Record<string, SkillProgress> = {};
+
+  skills.forEach((skill) => {
+    result[skill] = {
+      status: "Not Assessed",
+      comments: "",
+    };
+  });
+
+  return result;
+};
+
+const statusColor = (
+  status: string
+): "success" | "warning" | "info" | "default" => {
+  switch (status) {
+    case "Competent":
+      return "success";
+    case "Needs Practice":
+      return "warning";
+    case "Improving":
+      return "info";
+    default:
+      return "default";
+  }
+};
+
 export default function StudentProgress() {
   const [students, setStudents] = useState<Student[]>([]);
   const [studentId, setStudentId] = useState("");
-  const [progress, setProgress] = useState<Record<string, SkillProgress>>({});
+  const [progress, setProgress] =
+    useState<Record<string, SkillProgress>>(emptyProgress());
+
   const [loadingStudents, setLoadingStudents] = useState(true);
   const [loadingProgress, setLoadingProgress] = useState(false);
   const [saving, setSaving] = useState(false);
+
   const [message, setMessage] = useState("");
-  const [messageType, setMessageType] = useState<
-    "success" | "error" | "info" | "warning"
-  >("info");
+  const [messageType, setMessageType] =
+    useState<MessageType>("info");
 
   const token = localStorage.getItem("token");
 
@@ -80,103 +124,93 @@ export default function StudentProgress() {
     Authorization: `Bearer ${token || ""}`,
   };
 
-  useEffect(() => {
-    let cancelled = false;
+  // LOAD STUDENTS USING THE CONFIGURED DRIVEPRO API
 
-    const loadStudents = async () => {
-      setLoadingStudents(true);
-      setMessage("");
+  const loadStudents = async () => {
+    setLoadingStudents(true);
+    setMessage("");
 
-      if (!token) {
-        setStudents([]);
-        setMessage("Your session has expired. Please log in again.");
-        setMessageType("error");
-        setLoadingStudents(false);
-        return;
-      }
+    if (!token) {
+      setStudents([]);
+      setMessage("Your session has expired. Please log in again.");
+      setMessageType("error");
+      setLoadingStudents(false);
+      return;
+    }
 
-      try {
-        const response = await axios.get(`${API}/students`, { headers });
+    try {
+      const response = await api.get("/students", { headers });
 
-        const list = getList<Student>(response.data, [
-          "students",
-          "data",
-        ]).filter(
-          (student) =>
-            student &&
-            Number.isFinite(Number(student.id)) &&
-            String(student.fullname || "").trim()
+      const list = getList<Student>(response.data, [
+        "students",
+        "data",
+      ]).filter(
+        (student) =>
+          student &&
+          Number.isFinite(Number(student.id)) &&
+          String(student.fullname || "").trim()
+      );
+
+      setStudents(list);
+
+      if (list.length === 0) {
+        setMessage(
+          "No students were returned for this school. Please check the school's registered students and account access."
         );
-
-        if (!cancelled) {
-          setStudents(list);
-
-          if (list.length === 0) {
-            setMessage(
-              "No students were returned for this school. Please check the school's registered students and account access."
-            );
-            setMessageType("warning");
-          }
-        }
-      } catch (error) {
-        console.error("Could not load students:", error);
-
-        if (!cancelled) {
-          setStudents([]);
-
-          if (axios.isAxiosError(error) && error.response?.status === 401) {
-            setMessage("Your session has expired. Please log in again.");
-          } else if (
-            axios.isAxiosError(error) &&
-            error.response?.status === 403
-          ) {
-            setMessage(
-              "Your account cannot access the student list. Check your school assignment and permissions."
-            );
-          } else {
-            setMessage(
-              "Could not load students from the server. Please try again."
-            );
-          }
-
-          setMessageType("error");
-        }
-      } finally {
-        if (!cancelled) setLoadingStudents(false);
+        setMessageType("warning");
       }
-    };
+    } catch (error) {
+      console.error("Could not load students:", error);
 
+      setStudents([]);
+
+      if (
+        axios.isAxiosError(error) &&
+        error.response?.status === 401
+      ) {
+        setMessage("Your session has expired. Please log in again.");
+      } else if (
+        axios.isAxiosError(error) &&
+        error.response?.status === 403
+      ) {
+        setMessage(
+          "Your account cannot access the student list. Check your school assignment and permissions."
+        );
+      } else {
+        setMessage(
+          "Could not load students from the server. Please try again."
+        );
+      }
+
+      setMessageType("error");
+    } finally {
+      setLoadingStudents(false);
+    }
+  };
+
+  useEffect(() => {
     loadStudents();
+  }, []);
 
-    return () => {
-      cancelled = true;
-    };
-  }, [token]);
+  // LOAD A STUDENT'S SAVED ASSESSMENTS
 
   useEffect(() => {
     let cancelled = false;
 
     const loadProgress = async () => {
       if (!studentId) {
-        setProgress({});
+        setProgress(emptyProgress());
         return;
       }
 
       setLoadingProgress(true);
       setMessage("");
 
-      const emptyProgress: Record<string, SkillProgress> = {};
-
-      skills.forEach((skill) => {
-        emptyProgress[skill] = {
-          status: "Not Assessed",
-          comments: "",
-        };
-      });
+      const initialProgress = emptyProgress();
 
       try {
-        const response = await axios.get(
-          `${API}/student-progress/student/${studentId}`,
+        const response = await api.get(
+          `/student-progress/student/${studentId}`,
           { headers }
         );
 
@@ -188,7 +222,7 @@ export default function StudentProgress() {
 
         assessments.forEach((assessment) => {
           if (skills.includes(assessment.skill)) {
-            emptyProgress[assessment.skill] = {
+            initialProgress[assessment.skill] = {
               status: statuses.includes(assessment.status || "")
                 ? assessment.status!
                 : "Not Assessed",
@@ -198,26 +232,30 @@ export default function StudentProgress() {
         });
 
         if (!cancelled) {
-          setProgress(emptyProgress);
+          setProgress(initialProgress);
+
           setMessage(
             assessments.length
               ? "Saved assessment information loaded."
               : "No saved assessments found for this student yet."
           );
+
           setMessageType("info");
         }
       } catch (error) {
         console.error("Could not load student progress:", error);
 
         if (!cancelled) {
-          setProgress(emptyProgress);
+          setProgress(initialProgress);
           setMessage(
             "Could not load assessments. Please check your access and try again."
           );
           setMessageType("error");
         }
       } finally {
-        if (!cancelled) setLoadingProgress(false);
+        if (!cancelled) {
+          setLoadingProgress(false);
+        }
       }
     };
 
@@ -226,7 +264,9 @@ export default function StudentProgress() {
     return () => {
       cancelled = true;
     };
-  }, [studentId, token]);
+  }, [studentId]);
+
+  // UPDATE ASSESSMENT
 
   const updateSkill = (
     skill: string,
@@ -244,6 +284,8 @@ export default function StudentProgress() {
       },
     }));
   };
+
+  // SAVE ASSESSMENTS
 
   const handleSave = async () => {
     if (!studentId) {
@@ -268,8 +310,8 @@ export default function StudentProgress() {
           comments: "",
         };
 
-        await axios.post(
-          `${API}/student-progress`,
+        await api.post(
+          "/student-progress",
           {
             student_id: Number(studentId),
             skill,
@@ -298,135 +340,563 @@ export default function StudentProgress() {
     }
   };
 
+  // PROGRESS SUMMARY
+
   const competentCount = skills.filter(
     (skill) => progress[skill]?.status === "Competent"
   ).length;
 
+  const improvingCount = skills.filter(
+    (skill) => progress[skill]?.status === "Improving"
+  ).length;
+
+  const practiceCount = skills.filter(
+    (skill) => progress[skill]?.status === "Needs Practice"
+  ).length;
+
+  const completionPercentage = Math.round(
+    (competentCount / skills.length) * 100
+  );
+
+  const selectedStudent = students.find(
+    (student) => String(student.id) === studentId
+  );
+
   return (
-    <Box sx={{ p: { xs: 2, md: 3 }, maxWidth: 1000, mx: "auto" }}>
-      <Typography variant="h4" fontWeight="bold" gutterBottom>
-        Student Progress
-      </Typography>
+    <Box
+      sx={{
+        minHeight: "100vh",
+        backgroundColor: "#F3F6FC",
+        p: { xs: 2, md: 3 },
+        boxSizing: "border-box",
+      }}
+    >
+      <Box sx={{ maxWidth: 1250, mx: "auto" }}>
 
-      <Typography color="text.secondary" sx={{ mb: 3 }}>
-        Select a registered student to view or update driving assessments.
-      </Typography>
+        {/* PAGE HEADER */}
 
-      <Paper sx={{ p: 2, mb: 3 }}>
-        <FormControl fullWidth>
-          <InputLabel id="student-select-label">
-            Select Student
-          </InputLabel>
+        <Box
+          sx={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: { xs: "flex-start", md: "center" },
+            flexWrap: "wrap",
+            gap: 2,
+            mb: 3,
+          }}
+        >
+          <Box>
+            <Stack direction="row" alignItems="center" spacing={1.5}>
+              <Avatar
+                sx={{
+                  bgcolor: "#E8EEFF",
+                  color: "#3563E9",
+                  width: 48,
+                  height: 48,
+                  borderRadius: 3,
+                }}
+              >
+                <TrendingUpRoundedIcon />
+              </Avatar>
 
-          <Select
-            labelId="student-select-label"
-            value={studentId}
-            label="Select Student"
-            onChange={(event) => setStudentId(event.target.value)}
-            disabled={loadingStudents || students.length === 0}
-          >
-            {students.map((student) => (
-              <MenuItem key={student.id} value={String(student.id)}>
-                {student.fullname} — Student No. {student.studentNo || "N/A"}
-              </MenuItem>
-            ))}
-          </Select>
-        </FormControl>
+              <Box>
+                <Typography
+                  variant="h4"
+                  sx={{
+                    fontWeight: 800,
+                    color: "#172B4D",
+                    fontSize: { xs: 23, md: 30 },
+                  }}
+                >
+                  Student Progress
+                </Typography>
 
-        {loadingStudents && (
-          <Box sx={{ mt: 2, display: "flex", justifyContent: "center" }}>
-            <CircularProgress size={24} />
+                <Typography color="text.secondary" fontSize={13}>
+                  Driving assessments and learner development
+                </Typography>
+              </Box>
+            </Stack>
           </Box>
-        )}
 
-        {message && !studentId && (
-          <Alert severity={messageType} sx={{ mt: 2 }}>
-            {message}
-          </Alert>
-        )}
-
-        {!loadingStudents && students.length === 0 && (
           <Button
-            sx={{ mt: 1 }}
-            onClick={() => window.location.reload()}
+            variant="outlined"
+            startIcon={<RefreshRoundedIcon />}
+            onClick={loadStudents}
+            disabled={loadingStudents}
+            sx={{
+              borderRadius: 2,
+              textTransform: "none",
+              fontWeight: 700,
+            }}
           >
-            Retry loading students
+            Refresh Students
           </Button>
-        )}
-      </Paper>
+        </Box>
 
-      {studentId && (
-        <>
-          <Typography variant="h6" sx={{ mb: 1 }}>
-            Competent skills: {competentCount} of {skills.length}
-          </Typography>
+        {/* STUDENT SELECTION */}
 
-          {loadingProgress ? (
-            <Box sx={{ display: "flex", justifyContent: "center", p: 4 }}>
-              <CircularProgress />
-            </Box>
-          ) : (
-            <Box sx={{ display: "grid", gap: 2 }}>
-              {skills.map((skill) => (
-                <Paper key={skill} sx={{ p: 2 }}>
-                  <Typography fontWeight="bold" sx={{ mb: 2 }}>
-                    {skill}
-                  </Typography>
+        <Paper
+          elevation={0}
+          sx={{
+            p: { xs: 2, md: 3 },
+            mb: 3,
+            borderRadius: 3,
+            border: "1px solid #E2E8F0",
+          }}
+        >
+          <Stack direction="row" spacing={1.5} alignItems="center" mb={2}>
+            <SchoolRoundedIcon sx={{ color: "#3563E9" }} />
 
-                  <FormControl fullWidth sx={{ mb: 2 }}>
-                    <InputLabel id={`status-${skill}`}>
-                      Assessment Status
-                    </InputLabel>
+            <Typography fontWeight={800} color="#172B4D">
+              Select Student
+            </Typography>
+          </Stack>
 
-                    <Select
-                      labelId={`status-${skill}`}
-                      value={progress[skill]?.status || "Not Assessed"}
-                      label="Assessment Status"
-                      onChange={(event) =>
-                        updateSkill(skill, "status", event.target.value)
-                      }
-                    >
-                      {statuses.map((status) => (
-                        <MenuItem key={status} value={status}>
-                          {status}
-                        </MenuItem>
-                      ))}
-                    </Select>
-                  </FormControl>
+          <FormControl fullWidth>
+            <InputLabel id="student-select-label">
+              Select Registered Student
+            </InputLabel>
 
-                  <TextField
-                    fullWidth
-                    multiline
-                    minRows={2}
-                    label="Instructor Comments"
-                    value={progress[skill]?.comments || ""}
-                    onChange={(event) =>
-                      updateSkill(skill, "comments", event.target.value)
-                    }
-                  />
-                </Paper>
+            <Select
+              labelId="student-select-label"
+              value={studentId}
+              label="Select Registered Student"
+              onChange={(event) => setStudentId(event.target.value)}
+              disabled={loadingStudents || students.length === 0}
+              sx={{ borderRadius: 2 }}
+            >
+              {students.map((student) => (
+                <MenuItem
+                  key={student.id}
+                  value={String(student.id)}
+                >
+                  {student.fullname} — Student No. {student.studentNo || "N/A"}
+                </MenuItem>
               ))}
+            </Select>
+          </FormControl>
+
+          {loadingStudents && (
+            <Box sx={{ display: "flex", justifyContent: "center", mt: 2 }}>
+              <CircularProgress size={25} />
             </Box>
           )}
 
-          <Button
-            variant="contained"
-            size="large"
-            fullWidth
-            onClick={handleSave}
-            disabled={saving || loadingProgress}
-            sx={{ mt: 3 }}
-          >
-            {saving ? "Saving..." : "Save Assessments"}
-          </Button>
+          {!loadingStudents && students.length === 0 && (
+            <Alert severity="warning" sx={{ mt: 2 }}>
+              {message || "No students are currently available."}
+            </Alert>
+          )}
 
-          {message && (
+          {message && !studentId && students.length > 0 && (
             <Alert severity={messageType} sx={{ mt: 2 }}>
               {message}
             </Alert>
           )}
-        </>
-      )}
+        </Paper>
+
+        {/* SELECTED STUDENT CONTENT */}
+
+        {studentId && (
+          <>
+            {/* STUDENT INFORMATION */}
+
+            <Paper
+              elevation={0}
+              sx={{
+                p: 2.5,
+                mb: 3,
+                borderRadius: 3,
+                border: "1px solid #E2E8F0",
+              }}
+            >
+              <Stack
+                direction="row"
+                spacing={2}
+                alignItems="center"
+                flexWrap="wrap"
+              >
+                <Avatar
+                  sx={{
+                    width: 55,
+                    height: 55,
+                    bgcolor: "#E8EEFF",
+                    color: "#3563E9",
+                    fontWeight: 800,
+                  }}
+                >
+                  {selectedStudent?.fullname?.charAt(0).toUpperCase()}
+                </Avatar>
+
+                <Box>
+                  <Typography
+                    variant="h6"
+                    fontWeight={800}
+                    color="#172B4D"
+                  >
+                    {selectedStudent?.fullname}
+                  </Typography>
+
+                  <Typography color="text.secondary" fontSize={13}>
+                    Student No: {selectedStudent?.studentNo || "N/A"}
+                  </Typography>
+                </Box>
+              </Stack>
+            </Paper>
+
+            {/* SUMMARY CARDS */}
+
+            <Box
+              sx={{
+                display: "grid",
+                gridTemplateColumns: {
+                  xs: "1fr",
+                  sm: "repeat(2, 1fr)",
+                  lg: "repeat(4, 1fr)",
+                },
+                gap: 2,
+                mb: 3,
+              }}
+            >
+              {[
+                {
+                  title: "Total Skills",
+                  value: skills.length,
+                  color: "#3563E9",
+                  icon: <DashboardRoundedIcon />,
+                },
+                {
+                  title: "Competent",
+                  value: competentCount,
+                  color: "#0F9F6E",
+                  icon: <CheckCircleRoundedIcon />,
+                },
+                {
+                  title: "Improving",
+                  value: improvingCount,
+                  color: "#8B5CF6",
+                  icon: <TrendingUpRoundedIcon />,
+                },
+                {
+                  title: "Needs Practice",
+                  value: practiceCount,
+                  color: "#EA8A19",
+                  icon: <DirectionsCarRoundedIcon />,
+                },
+              ].map((item) => (
+                <Paper
+                  key={item.title}
+                  elevation={0}
+                  sx={{
+                    p: 2.5,
+                    borderRadius: 3,
+                    border: "1px solid #E2E8F0",
+                  }}
+                >
+                  <Stack
+                    direction="row"
+                    justifyContent="space-between"
+                    alignItems="center"
+                  >
+                    <Box>
+                      <Typography
+                        fontSize={13}
+                        color="text.secondary"
+                        fontWeight={600}
+                      >
+                        {item.title}
+                      </Typography>
+
+                      <Typography
+                        variant="h4"
+                        fontWeight={800}
+                        color="#172B4D"
+                        sx={{ mt: 1 }}
+                      >
+                        {item.value}
+                      </Typography>
+                    </Box>
+
+                    <Avatar
+                      sx={{
+                        bgcolor: `${item.color}15`,
+                        color: item.color,
+                        borderRadius: 2,
+                      }}
+                    >
+                      {item.icon}
+                    </Avatar>
+                  </Stack>
+                </Paper>
+              ))}
+            </Box>
+
+            {/* OVERALL PROGRESS */}
+
+            <Paper
+              elevation={0}
+              sx={{
+                p: 3,
+                mb: 3,
+                borderRadius: 3,
+                border: "1px solid #E2E8F0",
+              }}
+            >
+              <Stack
+                direction="row"
+                justifyContent="space-between"
+                alignItems="center"
+                mb={2}
+              >
+                <Typography fontWeight={800} color="#172B4D">
+                  Overall Driving Progress
+                </Typography>
+
+                <Typography
+                  fontWeight={800}
+                  color="#3563E9"
+                  fontSize={20}
+                >
+                  {completionPercentage}%
+                </Typography>
+              </Stack>
+
+              <LinearProgress
+                variant="determinate"
+                value={completionPercentage}
+                sx={{
+                  height: 11,
+                  borderRadius: 10,
+                  bgcolor: "#E8EDF5",
+                  "& .MuiLinearProgress-bar": {
+                    borderRadius: 10,
+                    bgcolor: "#3563E9",
+                  },
+                }}
+              />
+
+              <Typography
+                color="text.secondary"
+                fontSize={12}
+                sx={{ mt: 1 }}
+              >
+                {competentCount} of {skills.length} driving skills marked competent
+              </Typography>
+            </Paper>
+
+            {/* SKILLS */}
+
+            <Box sx={{ mb: 2 }}>
+              <Typography
+                variant="h6"
+                fontWeight={800}
+                color="#172B4D"
+              >
+                Driving Skills Assessment
+              </Typography>
+
+              <Typography color="text.secondary" fontSize={13}>
+                Update each skill's assessment status and instructor comments.
+              </Typography>
+            </Box>
+
+            {loadingProgress ? (
+              <Paper
+                elevation={0}
+                sx={{
+                  p: 5,
+                  textAlign: "center",
+                  borderRadius: 3,
+                  border: "1px solid #E2E8F0",
+                }}
+              >
+                <CircularProgress />
+                <Typography color="text.secondary" sx={{ mt: 2 }}>
+                  Loading student assessments...
+                </Typography>
+              </Paper>
+            ) : (
+              <Box
+                sx={{
+                  display: "grid",
+                  gridTemplateColumns: {
+                    xs: "1fr",
+                    md: "repeat(2, 1fr)",
+                  },
+                  gap: 2,
+                }}
+              >
+                {skills.map((skill, index) => (
+                  <Paper
+                    key={skill}
+                    elevation={0}
+                    sx={{
+                      p: 2.5,
+                      borderRadius: 3,
+                      border: "1px solid #E2E8F0",
+                      transition: "0.2s",
+                      "&:hover": {
+                        borderColor: "#B7C8F8",
+                        boxShadow: "0 5px 18px rgba(23,43,77,0.06)",
+                      },
+                    }}
+                  >
+                    <Stack
+                      direction="row"
+                      justifyContent="space-between"
+                      alignItems="center"
+                      mb={2}
+                    >
+                      <Stack direction="row" spacing={1.5} alignItems="center">
+                        <Avatar
+                          sx={{
+                            width: 34,
+                            height: 34,
+                            bgcolor: "#E8EEFF",
+                            color: "#3563E9",
+                            fontSize: 14,
+                            fontWeight: 800,
+                          }}
+                        >
+                          {index + 1}
+                        </Avatar>
+
+                        <Typography
+                          fontWeight={800}
+                          color="#172B4D"
+                          fontSize={14}
+                        >
+                          {skill}
+                        </Typography>
+                      </Stack>
+
+                      <Chip
+                        label={
+                          progress[skill]?.status || "Not Assessed"
+                        }
+                        color={statusColor(
+                          progress[skill]?.status || "Not Assessed"
+                        )}
+                        size="small"
+                        sx={{ fontWeight: 700 }}
+                      />
+                    </Stack>
+
+                    <FormControl fullWidth sx={{ mb: 2 }}>
+                      <InputLabel id={`status-${index}`}>
+                        Assessment Status
+                      </InputLabel>
+
+                      <Select
+                        labelId={`status-${index}`}
+                        value={
+                          progress[skill]?.status || "Not Assessed"
+                        }
+                        label="Assessment Status"
+                        onChange={(event) =>
+                          updateSkill(
+                            skill,
+                            "status",
+                            event.target.value
+                          )
+                        }
+                        sx={{ borderRadius: 2 }}
+                      >
+                        {statuses.map((status) => (
+                          <MenuItem key={status} value={status}>
+                            {status}
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    </FormControl>
+
+                    <TextField
+                      fullWidth
+                      multiline
+                      minRows={2}
+                      label="Instructor Comments"
+                      placeholder="Enter assessment notes..."
+                      value={progress[skill]?.comments || ""}
+                      onChange={(event) =>
+                        updateSkill(
+                          skill,
+                          "comments",
+                          event.target.value
+                        )
+                      }
+                      sx={{
+                        "& .MuiOutlinedInput-root": {
+                          borderRadius: 2,
+                        },
+                      }}
+                    />
+                  </Paper>
+                ))}
+              </Box>
+            )}
+
+            {/* SAVE */}
+
+            <Paper
+              elevation={0}
+              sx={{
+                p: 2,
+                mt: 3,
+                borderRadius: 3,
+                border: "1px solid #E2E8F0",
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                gap: 2,
+                flexWrap: "wrap",
+              }}
+            >
+              <Box>
+                <Typography fontWeight={800} color="#172B4D">
+                  Save Student Assessments
+                </Typography>
+
+                <Typography fontSize={12} color="text.secondary">
+                  Save all six driving skill assessments.
+                </Typography>
+              </Box>
+
+              <Button
+                variant="contained"
+                size="large"
+                startIcon={
+                  saving ? (
+                    <CircularProgress size={18} color="inherit" />
+                  ) : (
+                    <SaveRoundedIcon />
+                  )
+                }
+                onClick={handleSave}
+                disabled={saving || loadingProgress}
+                sx={{
+                  px: 4,
+                  py: 1.3,
+                  borderRadius: 2,
+                  bgcolor: "#3563E9",
+                  fontWeight: 800,
+                  textTransform: "none",
+                  "&:hover": {
+                    bgcolor: "#244BC4",
+                  },
+                }}
+              >
+                {saving ? "Saving Assessments..." : "Save Assessments"}
+              </Button>
+            </Paper>
+
+            {message && (
+              <Alert severity={messageType} sx={{ mt: 2 }}>
+                {message}
+              </Alert>
+            )}
+          </>
+        )}
+      </Box>
     </Box>
   );
 }

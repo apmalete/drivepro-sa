@@ -1,16 +1,18 @@
+﻿
 import { useEffect, useState } from "react";
 
 import {
+  Box,
   Paper,
   Typography,
   Button,
-  Box,
   Alert,
   CircularProgress,
 } from "@mui/material";
 
 import AddIcon from "@mui/icons-material/Add";
 import RefreshIcon from "@mui/icons-material/Refresh";
+import PeopleRoundedIcon from "@mui/icons-material/PeopleRounded";
 
 import UserTable from "../Components/UserTable";
 import UserForm from "../Components/UserForm";
@@ -24,24 +26,18 @@ import {
   deleteUser,
 } from "../services/userService";
 
+const BLUE = "#1769E8";
+const NAVY = "#102A50";
+
 export default function Users() {
   const [users, setUsers] = useState<User[]>([]);
-
   const [open, setOpen] = useState(false);
-
-  const [selectedUser, setSelectedUser] =
-    useState<User | null>(null);
-
+  const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(false);
-
   const [loadError, setLoadError] = useState("");
-
   const [saveError, setSaveError] = useState("");
 
-  // ==========================================
   // LOAD USERS
-  // ==========================================
-
   const loadUsers = async () => {
     try {
       setLoading(true);
@@ -56,7 +52,6 @@ export default function Users() {
       }
 
       setUsers(data);
-
       console.log("USERS LOADED:", data.length);
     } catch (error: any) {
       console.error(
@@ -80,30 +75,21 @@ export default function Users() {
     loadUsers();
   }, []);
 
-  // ==========================================
   // ADD USER
-  // ==========================================
-
   const handleAdd = () => {
     setSelectedUser(null);
     setSaveError("");
     setOpen(true);
   };
 
-  // ==========================================
   // EDIT USER
-  // ==========================================
-
   const handleEdit = (user: User) => {
     setSelectedUser(user);
     setSaveError("");
     setOpen(true);
   };
 
-  // ==========================================
   // DELETE USER
-  // ==========================================
-
   const handleDelete = async (user: User) => {
     const confirmDelete = window.confirm(
       `Are you sure you want to delete ${user.fullname}?`
@@ -115,7 +101,6 @@ export default function Users() {
       await deleteUser(user.id);
 
       alert("User deleted successfully.");
-
       await loadUsers();
     } catch (error: any) {
       console.error(
@@ -131,21 +116,16 @@ export default function Users() {
     }
   };
 
-  // ==========================================
   // SAVE USER
-  // ==========================================
-
   const handleSave = async (user: any) => {
     try {
       setSaveError("");
 
       if (user.id) {
         await updateUser(user.id, user);
-
         alert("User updated successfully.");
       } else {
         await addUser(user);
-
         alert("User added successfully.");
       }
 
@@ -169,122 +149,166 @@ export default function Users() {
     }
   };
 
-  // ==========================================
-  // PAGE
-  // ==========================================
-
+  // PAGE CONTENT
   return (
     <Box
       sx={{
+        minHeight: "100%",
         width: "100%",
-        maxWidth: "100%",
-        minWidth: 0,
-        boxSizing: "border-box",
+        backgroundColor: "#F3F5F9",
+        overflowX: "hidden",
+        py: { xs: 2, sm: 3 },
       }}
     >
-      <Paper
+      <Box
         sx={{
-          p: {
-            xs: 2,
-            sm: 3,
-          },
           width: "100%",
-          maxWidth: "100%",
+          maxWidth: "1500px",
+          mx: "auto",
+          px: { xs: 2, sm: 3 },
           boxSizing: "border-box",
-          overflow: "hidden",
         }}
       >
-        {/* TITLE */}
+        {/* PAGE TITLE */}
 
-        <Typography
-          variant="h4"
-          gutterBottom
-          sx={{
-            fontSize: {
-              xs: "28px",
-              sm: "32px",
-            },
-            lineHeight: 1.2,
-            wordBreak: "break-word",
-          }}
-        >
-          👥 User Management
-        </Typography>
-
-        {/* ACTION BUTTONS */}
-
-        <Box
-          sx={{
-            display: "flex",
-            gap: 2,
-            alignItems: "center",
-            flexWrap: "wrap",
-            mb: 3,
-          }}
-        >
-          <Button
-            variant="contained"
-            startIcon={<AddIcon />}
-            onClick={handleAdd}
+        <Box sx={{ mb: 3 }}>
+          <Typography
+            variant="h4"
+            sx={{
+              color: NAVY,
+              fontWeight: 800,
+              fontSize: {
+                xs: "24px",
+                sm: "30px",
+              },
+              display: "flex",
+              alignItems: "center",
+              gap: 1.5,
+            }}
           >
-            Add User
-          </Button>
+            <PeopleRoundedIcon
+              sx={{ color: BLUE, fontSize: 32 }}
+            />
+            User Management
+          </Typography>
 
-          <Button
-            variant="outlined"
-            startIcon={<RefreshIcon />}
-            onClick={loadUsers}
-            disabled={loading}
+          <Typography
+            sx={{
+              color: "#718096",
+              mt: 0.7,
+              fontSize: "14px",
+            }}
           >
-            Refresh Users
-          </Button>
+            Manage system users, accounts and access roles.
+          </Typography>
         </Box>
 
-        {/* LOAD ERROR */}
+        {/* USER MANAGEMENT CARD */}
 
-        {loadError && (
-          <Alert severity="error" sx={{ mb: 2 }}>
-            <strong>Unable to load users:</strong>{" "}
-            {loadError}
-          </Alert>
-        )}
-
-        {/* SAVE ERROR */}
-
-        {saveError && (
-          <Alert severity="error" sx={{ mb: 2 }}>
-            <strong>Unable to save user:</strong>{" "}
-            {saveError}
-          </Alert>
-        )}
-
-        {/* USER TABLE */}
-
-        <Box
+        <Paper
+          elevation={0}
           sx={{
-            width: "100%",
-            maxWidth: "100%",
-            minWidth: 0,
+            p: { xs: 2, sm: 3 },
+            borderRadius: "16px",
+            border: "1px solid #E5EAF1",
+            boxShadow: "0 3px 12px rgba(16,42,80,0.06)",
+            overflow: "hidden",
           }}
         >
-          {loading ? (
-            <Box
+          {/* ACTION BUTTONS */}
+
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              gap: 1.5,
+              flexWrap: "wrap",
+              mb: 3,
+            }}
+          >
+            <Button
+              variant="contained"
+              startIcon={<AddIcon />}
+              onClick={handleAdd}
               sx={{
-                display: "flex",
-                justifyContent: "center",
-                p: 4,
+                backgroundColor: BLUE,
+                borderRadius: "9px",
+                px: 2.5,
+                py: 1.2,
+                fontWeight: 700,
+                textTransform: "none",
+                "&:hover": {
+                  backgroundColor: "#1255BD",
+                },
               }}
             >
-              <CircularProgress />
-            </Box>
-          ) : (
-            <UserTable
-              users={users}
-              onEdit={handleEdit}
-              onDelete={handleDelete}
-            />
+              Add User
+            </Button>
+
+            <Button
+              variant="outlined"
+              startIcon={<RefreshIcon />}
+              onClick={loadUsers}
+              disabled={loading}
+              sx={{
+                borderRadius: "9px",
+                px: 2.5,
+                py: 1.2,
+                fontWeight: 700,
+                textTransform: "none",
+              }}
+            >
+              Refresh Users
+            </Button>
+          </Box>
+
+          {/* LOAD ERROR */}
+
+          {loadError && (
+            <Alert severity="error" sx={{ mb: 2 }}>
+              <strong>Unable to load users:</strong>{" "}
+              {loadError}
+            </Alert>
           )}
-        </Box>
+
+          {/* SAVE ERROR */}
+
+          {saveError && (
+            <Alert severity="error" sx={{ mb: 2 }}>
+              <strong>Unable to save user:</strong>{" "}
+              {saveError}
+            </Alert>
+          )}
+
+          {/* USER TABLE */}
+
+          <Box
+            sx={{
+              width: "100%",
+              minWidth: 0,
+              overflowX: "auto",
+            }}
+          >
+            {loading ? (
+              <Box
+                sx={{
+                  display: "flex",
+                  justifyContent: "center",
+                  alignItems: "center",
+                  minHeight: 200,
+                }}
+              >
+                <CircularProgress />
+              </Box>
+            ) : (
+              <UserTable
+                users={users}
+                onEdit={handleEdit}
+                onDelete={handleDelete}
+              />
+            )}
+          </Box>
+        </Paper>
 
         {/* USER FORM */}
 
@@ -298,7 +322,7 @@ export default function Users() {
           }}
           onSave={handleSave}
         />
-      </Paper>
+      </Box>
     </Box>
   );
 }

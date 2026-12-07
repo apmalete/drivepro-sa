@@ -1,4 +1,4 @@
-import {
+﻿import {
   Alert,
   Box,
   Card,
@@ -117,7 +117,7 @@ export default function DashboardAlerts({
           fontWeight="bold"
           sx={{ mb: 3 }}
         >
-          🔔 Dashboard Alerts
+           Dashboard Alerts
         </Typography>
 
         {/* ==================================
@@ -211,7 +211,7 @@ export default function DashboardAlerts({
                     <Typography
                       fontWeight="bold"
                     >
-                      {lesson.lesson_time} —{" "}
+                      {lesson.lesson_time} {" "}
                       {lesson.student}
                     </Typography>
 

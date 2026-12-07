@@ -1,6 +1,6 @@
 ﻿
 import { useEffect, useRef, useState } from "react";
-import axios from "axios";
+import api from "../services/api";
 import jsPDF from "jspdf";
 
 import {
@@ -23,7 +23,20 @@ import {
   Alert,
   Box,
   CircularProgress,
+  Stack,
+  Avatar,
 } from "@mui/material";
+
+import PersonRoundedIcon from "@mui/icons-material/PersonRounded";
+import DirectionsCarRoundedIcon from "@mui/icons-material/DirectionsCarRounded";
+import PaymentsRoundedIcon from "@mui/icons-material/PaymentsRounded";
+import EventNoteRoundedIcon from "@mui/icons-material/EventNoteRounded";
+import DescriptionRoundedIcon from "@mui/icons-material/DescriptionRounded";
+import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
+import DownloadRoundedIcon from "@mui/icons-material/DownloadRounded";
+import PrintRoundedIcon from "@mui/icons-material/PrintRounded";
+import AddRoundedIcon from "@mui/icons-material/AddRounded";
+import SchoolRoundedIcon from "@mui/icons-material/SchoolRounded";
 
 import type { Student } from "../types/Student";
 import type { Payment } from "../types/Payment";
@@ -57,7 +70,24 @@ interface Declaration {
   file_name?: string;
 }
 
-const API_URL = "http://localhost:5000";
+const NAVY = "#142B4A";
+const BLUE = "#2864E8";
+const MUTED = "#64748B";
+const BORDER = "#E5EAF2";
+
+const sectionTitleSx = {
+  fontWeight: 800,
+  color: NAVY,
+  fontSize: "17px",
+};
+
+const cardSx = {
+  p: 2.5,
+  borderRadius: "14px",
+  border: `1px solid ${BORDER}`,
+  boxShadow: "0 2px 8px rgba(15,23,42,0.03)",
+  height: "100%",
+};
 
 const SignaturePad = ({
   label,
@@ -74,7 +104,6 @@ const SignaturePad = ({
     event: React.PointerEvent<HTMLCanvasElement>
   ) => {
     const canvas = canvasRef.current;
-
     if (!canvas) return null;
 
     const rect = canvas.getBoundingClientRect();
@@ -96,7 +125,6 @@ const SignaturePad = ({
 
     event.preventDefault();
     canvas.setPointerCapture(event.pointerId);
-
     drawingRef.current = true;
 
     context.beginPath();
@@ -110,14 +138,7 @@ const SignaturePad = ({
     const context = canvas?.getContext("2d");
     const position = getPosition(event);
 
-    if (
-      !canvas ||
-      !context ||
-      !position ||
-      !drawingRef.current
-    ) {
-      return;
-    }
+    if (!canvas || !context || !position || !drawingRef.current) return;
 
     event.preventDefault();
 
@@ -134,7 +155,6 @@ const SignaturePad = ({
 
   const stopDrawing = () => {
     const canvas = canvasRef.current;
-
     drawingRef.current = false;
 
     if (canvas && hasSignature) {
@@ -149,7 +169,6 @@ const SignaturePad = ({
     if (!canvas || !context) return;
 
     context.clearRect(0, 0, canvas.width, canvas.height);
-
     setHasSignature(false);
     onChange("");
   };
@@ -160,11 +179,11 @@ const SignaturePad = ({
 
   return (
     <Box sx={{ mt: 2 }}>
-      <Typography fontWeight="bold" sx={{ mb: 1 }}>
+      <Typography fontWeight={700} sx={{ mb: 1, color: NAVY }}>
         {label}
       </Typography>
 
-      <Paper variant="outlined" sx={{ p: 1 }}>
+      <Paper variant="outlined" sx={{ p: 1.5, borderRadius: 2 }}>
         <canvas
           ref={canvasRef}
           width={600}
@@ -173,9 +192,9 @@ const SignaturePad = ({
             width: "100%",
             height: "160px",
             display: "block",
-            background: "#ffffff",
-            border: "1px dashed #9ca3af",
-            borderRadius: "6px",
+            background: "#FFFFFF",
+            border: "1px dashed #94A3B8",
+            borderRadius: "8px",
             touchAction: "none",
             cursor: "crosshair",
           }}
@@ -186,19 +205,12 @@ const SignaturePad = ({
           onPointerLeave={stopDrawing}
         />
 
-        <Typography
-          variant="caption"
-          color="text.secondary"
-        >
+        <Typography variant="caption" color="text.secondary">
           Sign using your finger, stylus or mouse.
         </Typography>
 
         <Box sx={{ mt: 1 }}>
-          <Button
-            size="small"
-            color="error"
-            onClick={clearSignature}
-          >
+          <Button size="small" color="error" onClick={clearSignature}>
             Clear signature
           </Button>
         </Box>
@@ -206,6 +218,78 @@ const SignaturePad = ({
     </Box>
   );
 };
+
+function InfoItem({
+  label,
+  value,
+}: {
+  label: string;
+  value?: string | number | null;
+}) {
+  return (
+    <Box sx={{ minWidth: 0 }}>
+      <Typography
+        sx={{
+          color: MUTED,
+          fontSize: "12px",
+          fontWeight: 600,
+          mb: 0.5,
+        }}
+      >
+        {label}
+      </Typography>
+
+      <Typography
+        sx={{
+          color: NAVY,
+          fontSize: "14px",
+          fontWeight: 600,
+          overflowWrap: "anywhere",
+        }}
+      >
+        {value !== undefined && value !== null && value !== ""
+          ? String(value)
+          : "—"}
+      </Typography>
+    </Box>
+  );
+}
+
+function SectionHeading({
+  icon,
+  title,
+  subtitle,
+}: {
+  icon: React.ReactNode;
+  title: string;
+  subtitle?: string;
+}) {
+  return (
+    <Stack direction="row" spacing={1.5} alignItems="center" sx={{ mb: 2 }}>
+      <Avatar
+        variant="rounded"
+        sx={{
+          width: 40,
+          height: 40,
+          bgcolor: "#EDF3FF",
+          color: BLUE,
+          borderRadius: "10px",
+        }}
+      >
+        {icon}
+      </Avatar>
+
+      <Box>
+        <Typography sx={sectionTitleSx}>{title}</Typography>
+        {subtitle && (
+          <Typography sx={{ color: MUTED, fontSize: "12px" }}>
+            {subtitle}
+          </Typography>
+        )}
+      </Box>
+    </Stack>
+  );
+}
 
 export default function StudentProfile({
   open,
@@ -217,39 +301,24 @@ export default function StudentProfile({
   const [payments, setPayments] = useState<Payment[]>([]);
   const [lessons, setLessons] = useState<Lesson[]>([]);
 
-  const [declaration, setDeclaration] =
-    useState<Declaration | null>(null);
-
-  const [declarationOpen, setDeclarationOpen] =
-    useState(false);
+  const [declaration, setDeclaration] = useState<Declaration | null>(null);
+  const [declarationOpen, setDeclarationOpen] = useState(false);
 
   const [dateOfBirth, setDateOfBirth] = useState("");
-  const [studentSignerName, setStudentSignerName] =
-    useState("");
+  const [studentSignerName, setStudentSignerName] = useState("");
   const [guardianName, setGuardianName] = useState("");
-  const [guardianSignature, setGuardianSignature] =
-    useState("");
-  const [studentSignature, setStudentSignature] =
-    useState("");
+  const [guardianSignature, setGuardianSignature] = useState("");
+  const [studentSignature, setStudentSignature] = useState("");
 
-  const [savingDeclaration, setSavingDeclaration] =
-    useState(false);
-
-  const [declarationMessage, setDeclarationMessage] =
-    useState("");
-
-  const [declarationError, setDeclarationError] =
-    useState("");
-
-  const [loadingDeclaration, setLoadingDeclaration] =
-    useState(false);
+  const [savingDeclaration, setSavingDeclaration] = useState(false);
+  const [declarationMessage, setDeclarationMessage] = useState("");
+  const [declarationError, setDeclarationError] = useState("");
+  const [loadingDeclaration, setLoadingDeclaration] = useState(false);
 
   const getCurrentUser = () => {
     try {
       const storedUser = localStorage.getItem("user");
-
       if (!storedUser) return null;
-
       return JSON.parse(storedUser);
     } catch (error) {
       console.error("ERROR READING CURRENT USER:", error);
@@ -292,11 +361,9 @@ export default function StudentProfile({
     if (!dob) return null;
 
     const birthDate = new Date(`${dob}T00:00:00`);
-
     if (Number.isNaN(birthDate.getTime())) return null;
 
     const today = new Date();
-
     let age = today.getFullYear() - birthDate.getFullYear();
 
     if (
@@ -350,8 +417,8 @@ export default function StudentProfile({
     try {
       setLoadingDeclaration(true);
 
-      const response = await axios.get(
-        `${API_URL}/students/${studentId}/declaration`,
+      const response = await api.get(
+        `/students/${studentId}/declaration`,
         { headers: getAuthHeaders() }
       );
 
@@ -361,17 +428,11 @@ export default function StudentProfile({
 
       setDeclaration(record);
 
-      if (record.date_of_birth) {
-        setDateOfBirth(record.date_of_birth);
-      }
-
+      if (record.date_of_birth) setDateOfBirth(record.date_of_birth);
       if (record.student_signer_name) {
         setStudentSignerName(record.student_signer_name);
       }
-
-      if (record.guardian_name) {
-        setGuardianName(record.guardian_name);
-      }
+      if (record.guardian_name) setGuardianName(record.guardian_name);
     } catch (error) {
       console.error("Error loading declaration:", error);
       setDeclaration({ status: "Pending" });
@@ -382,7 +443,6 @@ export default function StudentProfile({
 
   const handlePrintStatement = () => {
     if (!student || !canViewFinancialInformation) return;
-
     generateStudentStatement(student, payments, lessons);
   };
 
@@ -396,14 +456,10 @@ export default function StudentProfile({
   };
 
   const generateDeclarationPdf = () => {
-    if (!student) {
-      throw new Error("No student selected.");
-    }
-
+    if (!student) throw new Error("No student selected.");
     if (!studentSignature) {
       throw new Error("The student's signature is required.");
     }
-
     if (isMinor && !guardianSignature) {
       throw new Error("The guardian's signature is required.");
     }
@@ -412,7 +468,6 @@ export default function StudentProfile({
     const pageWidth = pdf.internal.pageSize.getWidth();
     const margin = 18;
     const contentWidth = pageWidth - margin * 2;
-
     let y = 20;
 
     const addParagraph = (text: string) => {
@@ -434,7 +489,6 @@ export default function StudentProfile({
     });
 
     y += 12;
-
     pdf.setFont("helvetica", "normal");
     pdf.setFontSize(10);
 
@@ -442,15 +496,13 @@ export default function StudentProfile({
     addParagraph(`Student number: ${student.studentNo || "Not supplied"}`);
     addParagraph(`ID number: ${student.idNumber || "Not supplied"}`);
     addParagraph(`Date of birth: ${dateOfBirth}`);
-    addParagraph(`Declaration version: 1.0`);
+    addParagraph("Declaration version: 1.0");
     addParagraph(`Signing date: ${new Date().toLocaleDateString("en-ZA")}`);
 
     y += 3;
-
     pdf.setFont("helvetica", "bold");
     pdf.text("DECLARATION AND ACKNOWLEDGEMENT", margin, y);
     y += 8;
-
     pdf.setFont("helvetica", "normal");
 
     addParagraph(
@@ -483,7 +535,6 @@ export default function StudentProfile({
       pdf.setFont("helvetica", "bold");
       pdf.text("PARENT / GUARDIAN ACKNOWLEDGEMENT", margin, y);
       y += 8;
-
       pdf.setFont("helvetica", "normal");
 
       addParagraph(
@@ -504,10 +555,8 @@ export default function StudentProfile({
       pdf.setFont("helvetica", "bold");
       pdf.text(title, margin, y);
       y += 6;
-
       pdf.addImage(signature, "PNG", margin, y, 65, 22);
       y += 25;
-
       pdf.setFont("helvetica", "normal");
       pdf.text(`Name: ${signer}`, margin, y);
       y += 10;
@@ -516,11 +565,7 @@ export default function StudentProfile({
     pdf.addPage();
     y = 20;
 
-    addSignature(
-      "STUDENT SIGNATURE",
-      studentSignature,
-      studentSignerName
-    );
+    addSignature("STUDENT SIGNATURE", studentSignature, studentSignerName);
 
     if (isMinor) {
       addSignature(
@@ -533,8 +578,8 @@ export default function StudentProfile({
     pdf.setFont("helvetica", "bold");
     pdf.text("STAFF WITNESS", margin, y);
     y += 8;
-
     pdf.setFont("helvetica", "normal");
+
     pdf.text(
       `Witness: ${currentUser?.fullname || currentUser?.name || currentUser?.username || "Authorised staff member"}`,
       margin,
@@ -542,7 +587,6 @@ export default function StudentProfile({
     );
 
     y += 7;
-
     pdf.text(
       `Witness date: ${new Date().toLocaleDateString("en-ZA")}`,
       margin,
@@ -597,8 +641,8 @@ export default function StudentProfile({
       const pdfDataUrl = pdf.output("datauristring");
       const pdfBase64 = pdfDataUrl.substring(pdfDataUrl.indexOf(",") + 1);
 
-      const response = await axios.post(
-        `${API_URL}/students/${student.id}/declaration/sign`,
+      const response = await api.post(
+        `/students/${student.id}/declaration/sign`,
         {
           dateOfBirth,
           studentSignerName: studentSignerName.trim(),
@@ -625,10 +669,7 @@ export default function StudentProfile({
         document_version: response.data.documentVersion,
       });
 
-      setDeclarationMessage(
-        "Declaration signed and saved successfully."
-      );
-
+      setDeclarationMessage("Declaration signed and saved successfully.");
       setDeclarationOpen(false);
       await loadDeclaration(student.id);
     } catch (error: any) {
@@ -648,8 +689,8 @@ export default function StudentProfile({
     if (!student?.id) return;
 
     try {
-      const response = await axios.get(
-        `${API_URL}/students/${student.id}/declaration/pdf`,
+      const response = await api.get(
+        `/students/${student.id}/declaration/pdf`,
         {
           headers: getAuthHeaders(),
           responseType: "blob",
@@ -675,120 +716,261 @@ export default function StudentProfile({
 
   if (!student) return null;
 
+  const declarationSigned =
+    declaration?.status?.toLowerCase() === "signed";
+
   return (
     <>
-      <Dialog open={open} onClose={onClose} fullWidth maxWidth="lg">
-        <DialogTitle>
-          ðŸ‘¨â€ðŸŽ“ Student Profile
+      <Dialog
+        open={open}
+        onClose={onClose}
+        fullWidth
+        maxWidth="lg"
+        PaperProps={{
+          sx: {
+            borderRadius: "18px",
+            overflow: "hidden",
+            backgroundColor: "#F5F7FB",
+          },
+        }}
+      >
+        <DialogTitle
+          sx={{
+            p: 0,
+            background: `linear-gradient(115deg, ${NAVY} 0%, #244B82 100%)`,
+            color: "#FFFFFF",
+          }}
+        >
+          <Box
+            sx={{
+              px: { xs: 2, md: 3 },
+              py: 2.5,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 2,
+            }}
+          >
+            <Stack direction="row" spacing={2} alignItems="center">
+              <Avatar
+                sx={{
+                  width: 52,
+                  height: 52,
+                  bgcolor: "rgba(255,255,255,0.16)",
+                  color: "#FFFFFF",
+                }}
+              >
+                <PersonRoundedIcon fontSize="large" />
+              </Avatar>
+
+              <Box>
+                <Typography sx={{ fontSize: "21px", fontWeight: 800 }}>
+                  Student Profile
+                </Typography>
+                <Typography sx={{ color: "#DCE8F8", fontSize: "13px" }}>
+                  Student information and account activity
+                </Typography>
+              </Box>
+            </Stack>
+
+            <Button
+              onClick={onClose}
+              aria-label="Close student profile"
+              sx={{
+                minWidth: 40,
+                width: 40,
+                height: 40,
+                borderRadius: "10px",
+                color: "#FFFFFF",
+                bgcolor: "rgba(255,255,255,0.12)",
+                "&:hover": { bgcolor: "rgba(255,255,255,0.22)" },
+              }}
+            >
+              <CloseRoundedIcon />
+            </Button>
+          </Box>
         </DialogTitle>
 
-        <DialogContent>
-          <Typography variant="h6" sx={{ mt: 1 }}>
-            Personal Information
-          </Typography>
+        <DialogContent
+          sx={{
+            p: { xs: 2, md: 3 },
+            backgroundColor: "#F5F7FB",
+          }}
+        >
+          {/* STUDENT SUMMARY */}
+          <Paper
+            elevation={0}
+            sx={{
+              ...cardSx,
+              mb: 3,
+              background: "#FFFFFF",
+            }}
+          >
+            <Stack
+              direction={{ xs: "column", sm: "row" }}
+              spacing={2}
+              alignItems={{ xs: "flex-start", sm: "center" }}
+            >
+              <Avatar
+                sx={{
+                  width: 64,
+                  height: 64,
+                  bgcolor: "#EAF0FF",
+                  color: BLUE,
+                  fontSize: "25px",
+                  fontWeight: 800,
+                }}
+              >
+                {(student.fullname || "S").charAt(0).toUpperCase()}
+              </Avatar>
 
-          <Divider sx={{ mb: 2 }} />
+              <Box sx={{ flex: 1, minWidth: 0 }}>
+                <Typography
+                  sx={{
+                    color: NAVY,
+                    fontSize: "21px",
+                    fontWeight: 800,
+                  }}
+                >
+                  {student.fullname}
+                </Typography>
 
-          <Grid container spacing={2}>
-            <Grid size={{ xs: 12, md: 6 }}>
-              <Typography><strong>Student No:</strong> {student.studentNo}</Typography>
+                <Typography sx={{ color: MUTED, fontSize: "13px", mt: 0.4 }}>
+                  Student number: {student.studentNo || "—"}
+                </Typography>
+              </Box>
+
+              <Chip
+                label={student.status || "Active"}
+                color={
+                  student.status === "Inactive" ? "default" : "success"
+                }
+                sx={{ fontWeight: 700 }}
+              />
+            </Stack>
+          </Paper>
+
+          {/* PERSONAL INFORMATION */}
+          <Paper elevation={0} sx={{ ...cardSx, mb: 3 }}>
+            <SectionHeading
+              icon={<PersonRoundedIcon />}
+              title="Personal Information"
+              subtitle="Student contact and identification details"
+            />
+
+            <Divider sx={{ mb: 2.5 }} />
+
+            <Grid container spacing={3}>
+              <Grid size={{ xs: 12, sm: 6, md: 4 }}>
+                <InfoItem label="Student Number" value={student.studentNo} />
+              </Grid>
+
+              <Grid size={{ xs: 12, sm: 6, md: 4 }}>
+                <InfoItem label="Full Name" value={student.fullname} />
+              </Grid>
+
+              <Grid size={{ xs: 12, sm: 6, md: 4 }}>
+                <InfoItem label="ID Number" value={student.idNumber} />
+              </Grid>
+
+              <Grid size={{ xs: 12, sm: 6, md: 4 }}>
+                <InfoItem label="Gender" value={student.gender} />
+              </Grid>
+
+              <Grid size={{ xs: 12, sm: 6, md: 4 }}>
+                <InfoItem label="Phone Number" value={student.phone} />
+              </Grid>
+
+              <Grid size={{ xs: 12, sm: 6, md: 4 }}>
+                <InfoItem label="Email Address" value={student.email} />
+              </Grid>
+
+              <Grid size={{ xs: 12 }}>
+                <InfoItem label="Residential Address" value={student.address} />
+              </Grid>
             </Grid>
+          </Paper>
 
-            <Grid size={{ xs: 12, md: 6 }}>
-              <Typography><strong>Full Name:</strong> {student.fullname}</Typography>
+          {/* DRIVING INFORMATION */}
+          <Paper elevation={0} sx={{ ...cardSx, mb: 3 }}>
+            <SectionHeading
+              icon={<DirectionsCarRoundedIcon />}
+              title="Driving Information"
+              subtitle="Learner and driving licence details"
+            />
+
+            <Divider sx={{ mb: 2.5 }} />
+
+            <Grid container spacing={3}>
+              <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+                <InfoItem label="Learner Number" value={student.learnerNumber} />
+              </Grid>
+
+              <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+                <InfoItem label="Learner Code" value={student.learnerCode} />
+              </Grid>
+
+              <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+                <InfoItem label="Learner Status" value={student.learnerStatus} />
+              </Grid>
+
+              <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+                <InfoItem label="Licence Code" value={student.licenceCode} />
+              </Grid>
+
+              <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+                <InfoItem label="Licence Status" value={student.licenceStatus} />
+              </Grid>
+
+              <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+                <InfoItem label="Instructor" value={student.instructor} />
+              </Grid>
+
+              <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+                <InfoItem label="Vehicle" value={student.vehicle} />
+              </Grid>
             </Grid>
+          </Paper>
 
-            <Grid size={{ xs: 12, md: 6 }}>
-              <Typography><strong>ID Number:</strong> {student.idNumber}</Typography>
-            </Grid>
+          {/* DECLARATION */}
+          <Paper elevation={0} sx={{ ...cardSx, mb: 3 }}>
+            <SectionHeading
+              icon={<DescriptionRoundedIcon />}
+              title="Student Declaration"
+              subtitle="Declaration and liability acknowledgement"
+            />
 
-            <Grid size={{ xs: 12, md: 6 }}>
-              <Typography><strong>Gender:</strong> {student.gender}</Typography>
-            </Grid>
+            <Divider sx={{ mb: 2.5 }} />
 
-            <Grid size={{ xs: 12, md: 6 }}>
-              <Typography><strong>Phone:</strong> {student.phone}</Typography>
-            </Grid>
-
-            <Grid size={{ xs: 12, md: 6 }}>
-              <Typography><strong>Email:</strong> {student.email}</Typography>
-            </Grid>
-
-            <Grid size={{ xs: 12 }}>
-              <Typography><strong>Address:</strong> {student.address}</Typography>
-            </Grid>
-
-            <Grid size={{ xs: 12, md: 6 }}>
-              <Typography><strong>Status:</strong> {student.status}</Typography>
-            </Grid>
-          </Grid>
-
-          <Typography variant="h6" sx={{ mt: 4 }}>
-            Driving Information
-          </Typography>
-
-          <Divider sx={{ mb: 2 }} />
-
-          <Grid container spacing={2}>
-            <Grid size={{ xs: 12, md: 6 }}>
-              <Typography><strong>Learner Number:</strong> {student.learnerNumber}</Typography>
-            </Grid>
-
-            <Grid size={{ xs: 12, md: 6 }}>
-              <Typography><strong>Licence Code:</strong> {student.licenceCode}</Typography>
-            </Grid>
-
-            <Grid size={{ xs: 12, md: 6 }}>
-              <Typography><strong>Instructor:</strong> {student.instructor}</Typography>
-            </Grid>
-
-            <Grid size={{ xs: 12, md: 6 }}>
-              <Typography><strong>Vehicle:</strong> {student.vehicle}</Typography>
-            </Grid>
-          </Grid>
-
-          {/* STUDENT DECLARATION */}
-          <Typography variant="h6" sx={{ mt: 4 }}>
-            Student Declaration & Liability Acknowledgement
-          </Typography>
-
-          <Divider sx={{ mb: 2 }} />
-
-          <Paper variant="outlined" sx={{ p: 2 }}>
             {loadingDeclaration ? (
-              <CircularProgress size={24} />
+              <CircularProgress size={25} />
             ) : (
               <Box>
-                <Box sx={{ display: "flex", gap: 2, alignItems: "center", flexWrap: "wrap" }}>
-                  <Typography>
-                    <strong>Declaration status:</strong>
+                <Stack
+                  direction={{ xs: "column", sm: "row" }}
+                  spacing={1.5}
+                  alignItems={{ xs: "flex-start", sm: "center" }}
+                >
+                  <Typography sx={{ color: MUTED, fontWeight: 600 }}>
+                    Declaration status
                   </Typography>
 
                   <Chip
-                    label={
-                      declaration?.status?.toLowerCase() === "signed"
-                        ? "Signed"
-                        : "Pending"
-                    }
-                    color={
-                      declaration?.status?.toLowerCase() === "signed"
-                        ? "success"
-                        : "warning"
-                    }
+                    label={declarationSigned ? "Signed" : "Pending"}
+                    color={declarationSigned ? "success" : "warning"}
+                    sx={{ fontWeight: 700 }}
                   />
-                </Box>
+                </Stack>
 
                 {declaration?.signed_at && (
-                  <Typography sx={{ mt: 1 }}>
-                    <strong>Signed on:</strong>{" "}
-                    {new Date(declaration.signed_at).toLocaleString()}
+                  <Typography sx={{ mt: 1.5, fontSize: "13px", color: MUTED }}>
+                    Signed on: {new Date(declaration.signed_at).toLocaleString()}
                   </Typography>
                 )}
 
                 {declaration?.document_version && (
-                  <Typography sx={{ mt: 1 }}>
-                    <strong>Document version:</strong>{" "}
-                    {declaration.document_version}
+                  <Typography sx={{ mt: 0.5, fontSize: "13px", color: MUTED }}>
+                    Document version: {declaration.document_version}
                   </Typography>
                 )}
 
@@ -804,28 +986,30 @@ export default function StudentProfile({
                   </Alert>
                 )}
 
-                <Box sx={{ display: "flex", gap: 1, mt: 2, flexWrap: "wrap" }}>
+                <Stack
+                  direction={{ xs: "column", sm: "row" }}
+                  spacing={1.5}
+                  sx={{ mt: 2 }}
+                >
                   {canManageDeclaration && (
                     <Button
                       variant="contained"
-                      color="primary"
                       onClick={openDeclarationForm}
                     >
-                      {declaration?.status?.toLowerCase() === "signed"
-                        ? "Renew Declaration"
-                        : "Sign Declaration"}
+                      {declarationSigned ? "Renew Declaration" : "Sign Declaration"}
                     </Button>
                   )}
 
-                  {declaration?.status?.toLowerCase() === "signed" && (
+                  {declarationSigned && (
                     <Button
                       variant="outlined"
+                      startIcon={<DownloadRoundedIcon />}
                       onClick={handleDownloadDeclaration}
                     >
                       Download Signed PDF
                     </Button>
                   )}
-                </Box>
+                </Stack>
               </Box>
             )}
           </Paper>
@@ -833,140 +1017,222 @@ export default function StudentProfile({
           {/* FINANCIAL INFORMATION */}
           {canViewFinancialInformation && (
             <>
-              <Typography variant="h6" sx={{ mt: 4 }}>
-                Financial Information
-              </Typography>
+              <Paper elevation={0} sx={{ ...cardSx, mb: 3 }}>
+                <SectionHeading
+                  icon={<PaymentsRoundedIcon />}
+                  title="Financial Overview"
+                  subtitle="Course fees and outstanding account balance"
+                />
 
-              <Divider sx={{ mb: 2 }} />
+                <Divider sx={{ mb: 2.5 }} />
 
-              <Grid container spacing={2}>
-                {[
-                  ["Course Fee", student.courseFee],
-                  ["Amount Paid", student.amountPaid],
-                  ["Balance", student.balance],
-                ].map(([label, amount]) => (
-                  <Grid size={{ xs: 12, md: 4 }} key={String(label)}>
-                    <Paper variant="outlined" sx={{ p: 2 }}>
-                      <Typography variant="body2">{label}</Typography>
-                      <Typography variant="h6" sx={{ mt: 1 }}>
-                        R {Number(amount || 0).toFixed(2)}
-                      </Typography>
-                    </Paper>
-                  </Grid>
-                ))}
-              </Grid>
+                <Grid container spacing={2}>
+                  {[
+                    {
+                      label: "Course Fee",
+                      amount: student.courseFee,
+                      color: "#2864E8",
+                      background: "#EDF3FF",
+                    },
+                    {
+                      label: "Amount Paid",
+                      amount: student.amountPaid,
+                      color: "#059669",
+                      background: "#E9F8F1",
+                    },
+                    {
+                      label: "Outstanding Balance",
+                      amount: student.balance,
+                      color: "#D97706",
+                      background: "#FFF5E8",
+                    },
+                  ].map((item) => (
+                    <Grid size={{ xs: 12, sm: 4 }} key={item.label}>
+                      <Paper
+                        elevation={0}
+                        sx={{
+                          p: 2,
+                          borderRadius: "12px",
+                          border: `1px solid ${BORDER}`,
+                          height: "100%",
+                        }}
+                      >
+                        <Typography
+                          sx={{
+                            fontSize: "12px",
+                            color: MUTED,
+                            fontWeight: 700,
+                          }}
+                        >
+                          {item.label}
+                        </Typography>
 
-              <Typography variant="h6" sx={{ mt: 4 }}>
-                ðŸ’³ Payment History
-              </Typography>
+                        <Typography
+                          sx={{
+                            mt: 1,
+                            fontSize: "23px",
+                            fontWeight: 800,
+                            color: item.color,
+                          }}
+                        >
+                          R {Number(item.amount || 0).toFixed(2)}
+                        </Typography>
+                      </Paper>
+                    </Grid>
+                  ))}
+                </Grid>
+              </Paper>
 
-              <Divider sx={{ mb: 2 }} />
+              {/* PAYMENT HISTORY */}
+              <Paper elevation={0} sx={{ ...cardSx, mb: 3 }}>
+                <SectionHeading
+                  icon={<PaymentsRoundedIcon />}
+                  title="Payment History"
+                  subtitle="Recorded payments for this student"
+                />
 
-              <Paper variant="outlined">
-                <Table size="small">
-                  <TableHead>
-                    <TableRow>
-                      <TableCell><strong>Receipt</strong></TableCell>
-                      <TableCell><strong>Date</strong></TableCell>
-                      <TableCell><strong>Method</strong></TableCell>
-                      <TableCell align="right"><strong>Amount</strong></TableCell>
-                    </TableRow>
-                  </TableHead>
+                <Divider sx={{ mb: 2 }} />
 
-                  <TableBody>
-                    {payments.length === 0 ? (
-                      <TableRow>
-                        <TableCell colSpan={4} align="center">
-                          No payment history found.
-                        </TableCell>
+                <Box sx={{ overflowX: "auto" }}>
+                  <Table size="small">
+                    <TableHead>
+                      <TableRow sx={{ bgcolor: "#F7F9FC" }}>
+                        <TableCell><strong>Receipt</strong></TableCell>
+                        <TableCell><strong>Date</strong></TableCell>
+                        <TableCell><strong>Method</strong></TableCell>
+                        <TableCell align="right"><strong>Amount</strong></TableCell>
                       </TableRow>
-                    ) : (
-                      payments.map((payment) => (
-                        <TableRow key={payment.id}>
-                          <TableCell>{payment.receiptNo}</TableCell>
-                          <TableCell>{payment.paymentDate}</TableCell>
-                          <TableCell>{payment.paymentMethod}</TableCell>
-                          <TableCell align="right">
-                            R {Number(payment.amount).toFixed(2)}
+                    </TableHead>
+
+                    <TableBody>
+                      {payments.length === 0 ? (
+                        <TableRow>
+                          <TableCell colSpan={4} align="center" sx={{ py: 4 }}>
+                            <Typography color="text.secondary" variant="body2">
+                              No payment history found.
+                            </Typography>
                           </TableCell>
                         </TableRow>
-                      ))
-                    )}
-                  </TableBody>
-                </Table>
+                      ) : (
+                        payments.map((payment) => (
+                          <TableRow key={payment.id} hover>
+                            <TableCell>{payment.receiptNo || "—"}</TableCell>
+                            <TableCell>{payment.paymentDate || "—"}</TableCell>
+                            <TableCell>{payment.paymentMethod || "—"}</TableCell>
+                            <TableCell align="right" sx={{ fontWeight: 700 }}>
+                              R {Number(payment.amount || 0).toFixed(2)}
+                            </TableCell>
+                          </TableRow>
+                        ))
+                      )}
+                    </TableBody>
+                  </Table>
+                </Box>
               </Paper>
             </>
           )}
 
           {/* LESSON HISTORY */}
-          <Typography variant="h6" sx={{ mt: 4 }}>
-            ðŸ“… Lesson History
-          </Typography>
+          <Paper elevation={0} sx={{ ...cardSx, mb: 1 }}>
+            <SectionHeading
+              icon={<EventNoteRoundedIcon />}
+              title="Lesson History"
+              subtitle="Driving lessons booked for this student"
+            />
 
-          <Divider sx={{ mb: 2 }} />
+            <Divider sx={{ mb: 2 }} />
 
-          <Paper variant="outlined">
-            <Table size="small">
-              <TableHead>
-                <TableRow>
-                  <TableCell><strong>Date</strong></TableCell>
-                  <TableCell><strong>Time</strong></TableCell>
-                  <TableCell><strong>Instructor</strong></TableCell>
-                  <TableCell><strong>Vehicle</strong></TableCell>
-                  <TableCell><strong>Status</strong></TableCell>
-                </TableRow>
-              </TableHead>
-
-              <TableBody>
-                {lessons.length === 0 ? (
-                  <TableRow>
-                    <TableCell colSpan={5} align="center">
-                      No lesson history found.
-                    </TableCell>
+            <Box sx={{ overflowX: "auto" }}>
+              <Table size="small">
+                <TableHead>
+                  <TableRow sx={{ bgcolor: "#F7F9FC" }}>
+                    <TableCell><strong>Date</strong></TableCell>
+                    <TableCell><strong>Time</strong></TableCell>
+                    <TableCell><strong>Instructor</strong></TableCell>
+                    <TableCell><strong>Vehicle</strong></TableCell>
+                    <TableCell><strong>Status</strong></TableCell>
                   </TableRow>
-                ) : (
-                  lessons.map((lesson) => (
-                    <TableRow key={lesson.id}>
-                      <TableCell>{lesson.lesson_date}</TableCell>
-                      <TableCell>{lesson.lesson_time}</TableCell>
-                      <TableCell>{lesson.instructor}</TableCell>
-                      <TableCell>{lesson.vehicle}</TableCell>
-                      <TableCell>{lesson.status}</TableCell>
+                </TableHead>
+
+                <TableBody>
+                  {lessons.length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={5} align="center" sx={{ py: 4 }}>
+                        <Typography color="text.secondary" variant="body2">
+                          No lesson history found.
+                        </Typography>
+                      </TableCell>
                     </TableRow>
-                  ))
-                )}
-              </TableBody>
-            </Table>
+                  ) : (
+                    lessons.map((lesson) => (
+                      <TableRow key={lesson.id} hover>
+                        <TableCell>{lesson.lesson_date}</TableCell>
+                        <TableCell>{lesson.lesson_time}</TableCell>
+                        <TableCell>{lesson.instructor}</TableCell>
+                        <TableCell>{lesson.vehicle}</TableCell>
+                        <TableCell>
+                          <Chip
+                            size="small"
+                            label={lesson.status || "Unknown"}
+                            color={
+                              lesson.status?.toLowerCase() === "completed"
+                                ? "success"
+                                : lesson.status?.toLowerCase() === "cancelled"
+                                  ? "error"
+                                  : "default"
+                            }
+                          />
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  )}
+                </TableBody>
+              </Table>
+            </Box>
           </Paper>
         </DialogContent>
 
-        <DialogActions>
+        <DialogActions
+          sx={{
+            px: { xs: 2, md: 3 },
+            py: 2,
+            borderTop: `1px solid ${BORDER}`,
+            backgroundColor: "#FFFFFF",
+            flexWrap: "wrap",
+            gap: 1,
+          }}
+        >
           {canViewFinancialInformation && (
             <>
               <Button
-                variant="contained"
-                color="primary"
+                variant="outlined"
+                startIcon={<PrintRoundedIcon />}
                 onClick={handlePrintStatement}
               >
-                ðŸ–¨ Print Statement
+                Print Statement
               </Button>
 
               <Button
                 variant="contained"
                 color="success"
+                startIcon={<AddRoundedIcon />}
                 onClick={() => onNewPayment(student)}
               >
-                ðŸ’³ New Payment
+                New Payment
               </Button>
             </>
           )}
 
           <Button
             variant="contained"
-            color="secondary"
+            startIcon={<SchoolRoundedIcon />}
             onClick={() => onBookLesson(student)}
+            sx={{
+              bgcolor: BLUE,
+              "&:hover": { bgcolor: "#1D4ED8" },
+            }}
           >
-            ðŸ“… Book Lesson
+            Book Lesson
           </Button>
 
           <Button color="inherit" onClick={onClose}>
@@ -981,12 +1247,13 @@ export default function StudentProfile({
         onClose={() => !savingDeclaration && setDeclarationOpen(false)}
         fullWidth
         maxWidth="md"
+        PaperProps={{ sx: { borderRadius: "16px" } }}
       >
-        <DialogTitle>
+        <DialogTitle sx={{ bgcolor: NAVY, color: "#FFFFFF", fontWeight: 800 }}>
           Student Declaration Signing
         </DialogTitle>
 
-        <DialogContent>
+        <DialogContent sx={{ pt: 3 }}>
           <Alert severity="info" sx={{ mb: 2 }}>
             Explain the declaration to the student before signing.
             A parent or guardian must also sign when the student is under 18.
@@ -1028,11 +1295,11 @@ export default function StudentProfile({
             </Alert>
           )}
 
-          <Typography variant="h6" sx={{ mt: 3 }}>
+          <Typography variant="h6" sx={{ mt: 3, color: NAVY, fontWeight: 800 }}>
             Declaration terms
           </Typography>
 
-          <Paper variant="outlined" sx={{ p: 2, mt: 1 }}>
+          <Paper variant="outlined" sx={{ p: 2, mt: 1, borderRadius: 2 }}>
             <Typography paragraph>
               I understand that practical driving lessons involve risks,
               including vehicle movement, road traffic, weather conditions
@@ -1078,7 +1345,7 @@ export default function StudentProfile({
             <>
               <Divider sx={{ my: 3 }} />
 
-              <Typography variant="h6">
+              <Typography variant="h6" sx={{ color: NAVY, fontWeight: 800 }}>
                 Parent / Guardian details
               </Typography>
 
@@ -1104,7 +1371,7 @@ export default function StudentProfile({
           )}
         </DialogContent>
 
-        <DialogActions>
+        <DialogActions sx={{ p: 2 }}>
           <Button
             color="inherit"
             disabled={savingDeclaration}
@@ -1130,6 +1397,3 @@ export default function StudentProfile({
     </>
   );
 }
-
-
-

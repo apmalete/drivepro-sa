@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 
 import {
   Box,
@@ -247,7 +247,7 @@ export default function StudentPayments() {
               variant="h5"
               fontWeight="bold"
             >
-              💳 My Payments
+               My Payments
             </Typography>
 
             <Typography
