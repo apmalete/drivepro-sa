@@ -1,4 +1,5 @@
-﻿import { useEffect, useState } from "react";
+﻿
+import { useEffect, useState } from "react";
 import {
   Box,
   Card,
@@ -10,7 +11,6 @@ import {
   Typography,
 } from "@mui/material";
 
-import Header from "../Components/Header";
 import api from "../services/api";
 
 // =====================================================
@@ -43,9 +43,7 @@ interface StudentProfileData {
 // MONEY
 // =====================================================
 
-const formatMoney = (
-  value?: number
-) => {
+const formatMoney = (value?: number) => {
   return `R${Number(
     value || 0
   ).toLocaleString("en-ZA", {
@@ -60,9 +58,7 @@ const formatMoney = (
 
 export default function StudentProfile() {
   const [student, setStudent] =
-    useState<StudentProfileData | null>(
-      null
-    );
+    useState<StudentProfileData | null>(null);
 
   const [loading, setLoading] =
     useState(true);
@@ -79,17 +75,14 @@ export default function StudentProfile() {
       setLoading(true);
       setError("");
 
-      const response =
-        await api.get("/me");
+      const response = await api.get("/me");
 
       const profile =
         response.data?.profile ||
         response.data?.student ||
         response.data;
 
-      setStudent(
-        profile || null
-      );
+      setStudent(profile || null);
     } catch (err) {
       console.error(
         "STUDENT PROFILE ERROR:",
@@ -110,6 +103,7 @@ export default function StudentProfile() {
 
   // ===================================================
   // PAGE
+  // HEADER PROVIDED BY APPLAYOUT
   // ===================================================
 
   return (
@@ -119,10 +113,6 @@ export default function StudentProfile() {
         backgroundColor: "#f4f6f9",
       }}
     >
-      <Header
-        title="My Profile"
-      />
-
       <Box
         sx={{
           p: {
@@ -137,28 +127,23 @@ export default function StudentProfile() {
               variant="h5"
               fontWeight="bold"
             >
-               My Profile
+              My Profile
             </Typography>
 
-            <Divider
-              sx={{ my: 3 }}
-            />
+            <Divider sx={{ my: 3 }} />
 
             {loading ? (
               <Box
                 sx={{
                   display: "flex",
-                  justifyContent:
-                    "center",
+                  justifyContent: "center",
                   p: 5,
                 }}
               >
                 <CircularProgress />
               </Box>
             ) : error ? (
-              <Typography
-                color="error"
-              >
+              <Typography color="error">
                 {error}
               </Typography>
             ) : !student ? (
@@ -166,217 +151,105 @@ export default function StudentProfile() {
                 Student profile not found.
               </Typography>
             ) : (
-              <Grid
-                container
-                spacing={3}
-              >
-                <Grid
-                  size={{
-                    xs: 12,
-                    md: 6,
-                  }}
-                >
+              <Grid container spacing={3}>
+
+                <Grid size={{ xs: 12, md: 6 }}>
                   <Typography>
-                    <strong>
-                      Full Name:
-                    </strong>{" "}
-                    {student.fullname ||
-                      "-"}
+                    <strong>Full Name:</strong>{" "}
+                    {student.fullname || "-"}
                   </Typography>
                 </Grid>
 
-                <Grid
-                  size={{
-                    xs: 12,
-                    md: 6,
-                  }}
-                >
+                <Grid size={{ xs: 12, md: 6 }}>
                   <Typography>
-                    <strong>
-                      Student Number:
-                    </strong>{" "}
-                    {student.studentNo ||
-                      "-"}
+                    <strong>Student Number:</strong>{" "}
+                    {student.studentNo || "-"}
                   </Typography>
                 </Grid>
 
-                <Grid
-                  size={{
-                    xs: 12,
-                    md: 6,
-                  }}
-                >
+                <Grid size={{ xs: 12, md: 6 }}>
                   <Typography>
-                    <strong>
-                      ID Number:
-                    </strong>{" "}
-                    {student.idNumber ||
-                      "-"}
+                    <strong>ID Number:</strong>{" "}
+                    {student.idNumber || "-"}
                   </Typography>
                 </Grid>
 
-                <Grid
-                  size={{
-                    xs: 12,
-                    md: 6,
-                  }}
-                >
+                <Grid size={{ xs: 12, md: 6 }}>
                   <Typography>
-                    <strong>
-                      Gender:
-                    </strong>{" "}
-                    {student.gender ||
-                      "-"}
+                    <strong>Gender:</strong>{" "}
+                    {student.gender || "-"}
                   </Typography>
                 </Grid>
 
-                <Grid
-                  size={{
-                    xs: 12,
-                    md: 6,
-                  }}
-                >
+                <Grid size={{ xs: 12, md: 6 }}>
                   <Typography>
-                    <strong>
-                      Phone:
-                    </strong>{" "}
-                    {student.phone ||
-                      "-"}
+                    <strong>Phone:</strong>{" "}
+                    {student.phone || "-"}
                   </Typography>
                 </Grid>
 
-                <Grid
-                  size={{
-                    xs: 12,
-                    md: 6,
-                  }}
-                >
+                <Grid size={{ xs: 12, md: 6 }}>
                   <Typography>
-                    <strong>
-                      Email:
-                    </strong>{" "}
-                    {student.email ||
-                      "-"}
+                    <strong>Email:</strong>{" "}
+                    {student.email || "-"}
                   </Typography>
                 </Grid>
 
-                <Grid
-                  size={{
-                    xs: 12,
-                  }}
-                >
+                <Grid size={{ xs: 12 }}>
                   <Typography>
-                    <strong>
-                      Address:
-                    </strong>{" "}
-                    {student.address ||
-                      "-"}
+                    <strong>Address:</strong>{" "}
+                    {student.address || "-"}
                   </Typography>
                 </Grid>
 
-                <Grid
-                  size={{
-                    xs: 12,
-                    md: 6,
-                  }}
-                >
+                <Grid size={{ xs: 12, md: 6 }}>
                   <Typography>
-                    <strong>
-                      Learner Number:
-                    </strong>{" "}
-                    {student.learnerNumber ||
-                      "-"}
+                    <strong>Learner Number:</strong>{" "}
+                    {student.learnerNumber || "-"}
                   </Typography>
                 </Grid>
 
-                <Grid
-                  size={{
-                    xs: 12,
-                    md: 6,
-                  }}
-                >
+                <Grid size={{ xs: 12, md: 6 }}>
                   <Typography>
-                    <strong>
-                      Learner Code:
-                    </strong>{" "}
-                    {student.learnerCode ||
-                      "-"}
+                    <strong>Learner Code:</strong>{" "}
+                    {student.learnerCode || "-"}
                   </Typography>
                 </Grid>
 
-                <Grid
-                  size={{
-                    xs: 12,
-                    md: 6,
-                  }}
-                >
+                <Grid size={{ xs: 12, md: 6 }}>
                   <Typography>
-                    <strong>
-                      Licence Code:
-                    </strong>{" "}
-                    {student.licenceCode ||
-                      "-"}
+                    <strong>Licence Code:</strong>{" "}
+                    {student.licenceCode || "-"}
                   </Typography>
                 </Grid>
 
-                <Grid
-                  size={{
-                    xs: 12,
-                    md: 6,
-                  }}
-                >
+                <Grid size={{ xs: 12, md: 6 }}>
                   <Typography>
-                    <strong>
-                      Licence Status:
-                    </strong>{" "}
-                    {student.licenceStatus ||
-                      "-"}
+                    <strong>Licence Status:</strong>{" "}
+                    {student.licenceStatus || "-"}
                   </Typography>
                 </Grid>
 
-                <Grid
-                  size={{
-                    xs: 12,
-                    md: 6,
-                  }}
-                >
+                <Grid size={{ xs: 12, md: 6 }}>
                   <Typography>
-                    <strong>
-                      Instructor:
-                    </strong>{" "}
-                    {student.instructor ||
-                      "-"}
+                    <strong>Instructor:</strong>{" "}
+                    {student.instructor || "-"}
                   </Typography>
                 </Grid>
 
-                <Grid
-                  size={{
-                    xs: 12,
-                    md: 6,
-                  }}
-                >
+                <Grid size={{ xs: 12, md: 6 }}>
                   <Typography>
-                    <strong>
-                      Vehicle:
-                    </strong>{" "}
-                    {student.vehicle ||
-                      "-"}
+                    <strong>Vehicle:</strong>{" "}
+                    {student.vehicle || "-"}
                   </Typography>
                 </Grid>
 
-                <Grid
-                  size={{
-                    xs: 12,
-                    md: 4,
-                  }}
-                >
-                  <Card
-                    variant="outlined"
-                  >
+                {/* COURSE FEE */}
+
+                <Grid size={{ xs: 12, md: 4 }}>
+                  <Card variant="outlined">
                     <CardContent>
-                      <Typography
-                        color="text.secondary"
-                      >
+                      <Typography color="text.secondary">
                         Course Fee
                       </Typography>
 
@@ -384,27 +257,18 @@ export default function StudentProfile() {
                         variant="h6"
                         fontWeight="bold"
                       >
-                        {formatMoney(
-                          student.courseFee
-                        )}
+                        {formatMoney(student.courseFee)}
                       </Typography>
                     </CardContent>
                   </Card>
                 </Grid>
 
-                <Grid
-                  size={{
-                    xs: 12,
-                    md: 4,
-                  }}
-                >
-                  <Card
-                    variant="outlined"
-                  >
+                {/* AMOUNT PAID */}
+
+                <Grid size={{ xs: 12, md: 4 }}>
+                  <Card variant="outlined">
                     <CardContent>
-                      <Typography
-                        color="text.secondary"
-                      >
+                      <Typography color="text.secondary">
                         Amount Paid
                       </Typography>
 
@@ -412,27 +276,18 @@ export default function StudentProfile() {
                         variant="h6"
                         fontWeight="bold"
                       >
-                        {formatMoney(
-                          student.amountPaid
-                        )}
+                        {formatMoney(student.amountPaid)}
                       </Typography>
                     </CardContent>
                   </Card>
                 </Grid>
 
-                <Grid
-                  size={{
-                    xs: 12,
-                    md: 4,
-                  }}
-                >
-                  <Card
-                    variant="outlined"
-                  >
+                {/* BALANCE */}
+
+                <Grid size={{ xs: 12, md: 4 }}>
+                  <Card variant="outlined">
                     <CardContent>
-                      <Typography
-                        color="text.secondary"
-                      >
+                      <Typography color="text.secondary">
                         Balance
                       </Typography>
 
@@ -440,33 +295,25 @@ export default function StudentProfile() {
                         variant="h6"
                         fontWeight="bold"
                       >
-                        {formatMoney(
-                          student.balance
-                        )}
+                        {formatMoney(student.balance)}
                       </Typography>
                     </CardContent>
                   </Card>
                 </Grid>
 
-                <Grid
-                  size={{
-                    xs: 12,
-                  }}
-                >
+                {/* STATUS */}
+
+                <Grid size={{ xs: 12 }}>
                   <Typography>
-                    <strong>
-                      Status:
-                    </strong>{" "}
+                    <strong>Status:</strong>{" "}
                     <Chip
-                      label={
-                        student.status ||
-                        "Active"
-                      }
+                      label={student.status || "Active"}
                       color="success"
                       size="small"
                     />
                   </Typography>
                 </Grid>
+
               </Grid>
             )}
           </CardContent>

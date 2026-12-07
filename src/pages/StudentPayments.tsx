@@ -1,4 +1,5 @@
-﻿import { useEffect, useState } from "react";
+﻿
+import { useEffect, useState } from "react";
 
 import {
   Box,
@@ -16,7 +17,6 @@ import {
   Paper,
 } from "@mui/material";
 
-import Header from "../Components/Header";
 import api from "../services/api";
 
 // =====================================================
@@ -88,9 +88,7 @@ export default function StudentPayments() {
       setLoading(true);
       setError("");
 
-      // ===============================================
       // GET CURRENT STUDENT PROFILE
-      // ===============================================
 
       const meResponse = await api.get("/me");
 
@@ -99,9 +97,7 @@ export default function StudentPayments() {
         meResponse.data?.student ||
         meResponse.data;
 
-      // ===============================================
       // GET STUDENT ID
-      // ===============================================
 
       const studentId = Number(profile?.id);
 
@@ -110,15 +106,11 @@ export default function StudentPayments() {
         return;
       }
 
-      // ===============================================
       // GET SCHOOL ID
-      // ===============================================
 
       let schoolId = Number(profile?.school_id);
 
-      // ===============================================
       // FALLBACK TO LOGGED-IN USER
-      // ===============================================
 
       if (!schoolId) {
         try {
@@ -137,9 +129,7 @@ export default function StudentPayments() {
         }
       }
 
-      // ===============================================
       // VALIDATE SCHOOL
-      // ===============================================
 
       if (!schoolId) {
         setError("School information could not be found.");
@@ -151,9 +141,7 @@ export default function StudentPayments() {
         schoolId,
       });
 
-      // ===============================================
       // GET PAYMENTS
-      // ===============================================
 
       const response = await api.get(
         `/payments/student/${studentId}`,
@@ -169,9 +157,7 @@ export default function StudentPayments() {
         response.data
       );
 
-      // ===============================================
       // SAVE PAYMENTS
-      // ===============================================
 
       setPayments(
         Array.isArray(response.data)
@@ -210,6 +196,7 @@ export default function StudentPayments() {
 
   // ===================================================
   // PAGE
+  // HEADER PROVIDED BY APPLAYOUT
   // ===================================================
 
   return (
@@ -219,16 +206,6 @@ export default function StudentPayments() {
         backgroundColor: "#f4f6f9",
       }}
     >
-      {/* ===========================================
-          HEADER
-      ============================================ */}
-
-      <Header title="My Payments" />
-
-      {/* ===========================================
-          CONTENT
-      ============================================ */}
-
       <Box
         sx={{
           p: {
@@ -239,35 +216,26 @@ export default function StudentPayments() {
       >
         <Card>
           <CardContent>
-            {/* =====================================
-                TITLE
-            ====================================== */}
+
+            {/* TITLE */}
 
             <Typography
               variant="h5"
               fontWeight="bold"
             >
-               My Payments
+              My Payments
             </Typography>
 
             <Typography
               color="text.secondary"
-              sx={{
-                mt: 1,
-              }}
+              sx={{ mt: 1 }}
             >
               View your payment history.
             </Typography>
 
-            <Divider
-              sx={{
-                my: 3,
-              }}
-            />
+            <Divider sx={{ my: 3 }} />
 
-            {/* =====================================
-                TOTAL PAID
-            ====================================== */}
+            {/* TOTAL PAID */}
 
             <Card
               variant="outlined"
@@ -290,9 +258,7 @@ export default function StudentPayments() {
               </CardContent>
             </Card>
 
-            {/* =====================================
-                LOADING
-            ====================================== */}
+            {/* LOADING */}
 
             {loading ? (
               <Box
@@ -305,39 +271,27 @@ export default function StudentPayments() {
                 <CircularProgress />
               </Box>
             ) : error ? (
-              /* ===================================
-                 ERROR
-              ==================================== */
-
               <Typography color="error">
                 {error}
               </Typography>
             ) : payments.length === 0 ? (
-              /* ===================================
-                 NO PAYMENTS
-              ==================================== */
-
               <Typography
                 color="text.secondary"
-                sx={{
-                  py: 4,
-                }}
+                sx={{ py: 4 }}
               >
                 No payments found.
               </Typography>
             ) : (
-              /* ===================================
-                 PAYMENT TABLE
-              ==================================== */
+
+              /* PAYMENT TABLE */
 
               <TableContainer
                 component={Paper}
                 elevation={0}
               >
                 <Table>
-                  {/* =================================
-                      TABLE HEADER
-                  ================================== */}
+
+                  {/* TABLE HEADER */}
 
                   <TableHead>
                     <TableRow>
@@ -363,61 +317,38 @@ export default function StudentPayments() {
                     </TableRow>
                   </TableHead>
 
-                  {/* =================================
-                      TABLE BODY
-                  ================================== */}
+                  {/* TABLE BODY */}
 
                   <TableBody>
-                    {payments.map(
-                      (payment, index) => (
-                        <TableRow
-                          key={
-                            payment.id ??
-                            index
-                          }
-                        >
-                          {/* DATE */}
+                    {payments.map((payment, index) => (
+                      <TableRow
+                        key={payment.id ?? index}
+                      >
+                        <TableCell>
+                          {formatDate(payment.paymentDate)}
+                        </TableCell>
 
-                          <TableCell>
-                            {formatDate(
-                              payment.paymentDate
-                            )}
-                          </TableCell>
+                        <TableCell>
+                          {payment.receiptNo || "-"}
+                        </TableCell>
 
-                          {/* RECEIPT */}
+                        <TableCell>
+                          {payment.paymentMethod || "-"}
+                        </TableCell>
 
-                          <TableCell>
-                            {payment.receiptNo ||
-                              "-"}
-                          </TableCell>
+                        <TableCell>
+                          {payment.reference || "-"}
+                        </TableCell>
 
-                          {/* METHOD */}
-
-                          <TableCell>
-                            {payment.paymentMethod ||
-                              "-"}
-                          </TableCell>
-
-                          {/* REFERENCE */}
-
-                          <TableCell>
-                            {payment.reference ||
-                              "-"}
-                          </TableCell>
-
-                          {/* AMOUNT */}
-
-                          <TableCell align="right">
-                            <strong>
-                              {formatMoney(
-                                payment.amount
-                              )}
-                            </strong>
-                          </TableCell>
-                        </TableRow>
-                      )
-                    )}
+                        <TableCell align="right">
+                          <strong>
+                            {formatMoney(payment.amount)}
+                          </strong>
+                        </TableCell>
+                      </TableRow>
+                    ))}
                   </TableBody>
+
                 </Table>
               </TableContainer>
             )}

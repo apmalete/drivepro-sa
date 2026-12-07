@@ -1,4 +1,5 @@
-﻿import { useEffect, useState } from "react";
+﻿
+import { useEffect, useState } from "react";
 import {
   Box,
   Card,
@@ -10,7 +11,6 @@ import {
   Grid,
 } from "@mui/material";
 
-import Header from "../Components/Header";
 import api from "../services/api";
 
 // =====================================================
@@ -33,9 +33,7 @@ interface TestBooking {
 // FORMAT DATE
 // =====================================================
 
-const formatDate = (
-  value?: string
-) => {
+const formatDate = (value?: string) => {
   if (!value) {
     return "-";
   }
@@ -46,14 +44,11 @@ const formatDate = (
     return value;
   }
 
-  return date.toLocaleDateString(
-    "en-ZA",
-    {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-    }
-  );
+  return date.toLocaleDateString("en-ZA", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
 };
 
 // =====================================================
@@ -116,16 +111,14 @@ export default function StudentTestBookings() {
       setLoading(true);
       setError("");
 
-      const meResponse =
-        await api.get("/me");
+      const meResponse = await api.get("/me");
 
       const profile =
         meResponse.data?.profile ||
         meResponse.data?.student ||
         meResponse.data;
 
-      const studentId =
-        Number(profile?.id);
+      const studentId = Number(profile?.id);
 
       if (!studentId) {
         setError(
@@ -134,10 +127,9 @@ export default function StudentTestBookings() {
         return;
       }
 
-      const response =
-        await api.get(
-          `/test-bookings/student/${studentId}`
-        );
+      const response = await api.get(
+        `/test-bookings/student/${studentId}`
+      );
 
       setBookings(
         Array.isArray(response.data)
@@ -168,6 +160,7 @@ export default function StudentTestBookings() {
 
   // ===================================================
   // PAGE
+  // HEADER PROVIDED BY APPLAYOUT
   // ===================================================
 
   return (
@@ -177,10 +170,6 @@ export default function StudentTestBookings() {
         backgroundColor: "#f4f6f9",
       }}
     >
-      <Header
-        title="My Test Bookings"
-      />
-
       <Box
         sx={{
           p: {
@@ -195,7 +184,7 @@ export default function StudentTestBookings() {
               variant="h5"
               fontWeight="bold"
             >
-               My Test Bookings
+              My Test Bookings
             </Typography>
 
             <Typography
@@ -206,25 +195,20 @@ export default function StudentTestBookings() {
               driver's licence test bookings.
             </Typography>
 
-            <Divider
-              sx={{ my: 3 }}
-            />
+            <Divider sx={{ my: 3 }} />
 
             {loading ? (
               <Box
                 sx={{
                   display: "flex",
-                  justifyContent:
-                    "center",
+                  justifyContent: "center",
                   p: 5,
                 }}
               >
                 <CircularProgress />
               </Box>
             ) : error ? (
-              <Typography
-                color="error"
-              >
+              <Typography color="error">
                 {error}
               </Typography>
             ) : bookings.length === 0 ? (
@@ -236,103 +220,56 @@ export default function StudentTestBookings() {
                 test bookings.
               </Typography>
             ) : (
-              <Grid
-                container
-                spacing={2}
-              >
-                {bookings.map(
-                  (booking) => (
-                    <Grid
-                      key={
-                        booking.id
-                      }
-                      size={{
-                        xs: 12,
-                        md: 6,
-                      }}
-                    >
-                      <Card
-                        variant="outlined"
-                      >
-                        <CardContent>
-                          <Typography
-                            variant="h6"
-                            fontWeight="bold"
-                          >
-                            {booking.test_type ||
-                              "Driving Test"}
-                          </Typography>
+              <Grid container spacing={2}>
+                {bookings.map((booking) => (
+                  <Grid
+                    key={booking.id}
+                    size={{
+                      xs: 12,
+                      md: 6,
+                    }}
+                  >
+                    <Card variant="outlined">
+                      <CardContent>
+                        <Typography
+                          variant="h6"
+                          fontWeight="bold"
+                        >
+                          {booking.test_type ||
+                            "Driving Test"}
+                        </Typography>
 
-                          <Divider
-                            sx={{
-                              my: 2,
-                            }}
-                          />
+                        <Divider sx={{ my: 2 }} />
 
-                          <Typography
-                            sx={{
-                              mb: 1,
-                            }}
-                          >
-                            <strong>
-                              Date:
-                            </strong>{" "}
-                            {formatDate(
-                              booking.booking_date
-                            )}
-                          </Typography>
+                        <Typography sx={{ mb: 1 }}>
+                          <strong>Date:</strong>{" "}
+                          {formatDate(booking.booking_date)}
+                        </Typography>
 
-                          <Typography
-                            sx={{
-                              mb: 1,
-                            }}
-                          >
-                            <strong>
-                              Time:
-                            </strong>{" "}
-                            {booking.booking_time ||
-                              "-"}
-                          </Typography>
+                        <Typography sx={{ mb: 1 }}>
+                          <strong>Time:</strong>{" "}
+                          {booking.booking_time || "-"}
+                        </Typography>
 
-                          <Typography
-                            sx={{
-                              mb: 1,
-                            }}
-                          >
-                            <strong>
-                              Test Centre:
-                            </strong>{" "}
-                            {booking.test_centre ||
-                              "-"}
-                          </Typography>
+                        <Typography sx={{ mb: 1 }}>
+                          <strong>Test Centre:</strong>{" "}
+                          {booking.test_centre || "-"}
+                        </Typography>
 
-                          <Typography
-                            sx={{
-                              mb: 1,
-                            }}
-                          >
-                            <strong>
-                              Reference:
-                            </strong>{" "}
-                            {booking.booking_reference ||
-                              "-"}
-                          </Typography>
+                        <Typography sx={{ mb: 1 }}>
+                          <strong>Reference:</strong>{" "}
+                          {booking.booking_reference || "-"}
+                        </Typography>
 
-                          <Chip
-                            label={
-                              booking.status ||
-                              "Pending"
-                            }
-                            color={getStatusColor(
-                              booking.status
-                            )}
-                            size="small"
-                          />
-                        </CardContent>
-                      </Card>
-                    </Grid>
-                  )
-                )}
+                        <Chip
+                          label={booking.status || "Pending"}
+                          color={getStatusColor(booking.status)}
+                          size="small"
+                        />
+                      </CardContent>
+                    </Card>
+                  </Grid>
+                ))}
               </Grid>
             )}
           </CardContent>

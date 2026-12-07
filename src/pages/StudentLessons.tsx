@@ -1,4 +1,5 @@
-﻿import { useEffect, useState } from "react";
+﻿
+import { useEffect, useState } from "react";
 import {
   Box,
   Card,
@@ -16,7 +17,6 @@ import {
   Paper,
 } from "@mui/material";
 
-import Header from "../Components/Header";
 import api from "../services/api";
 import {
   getStudentLessons,
@@ -102,9 +102,7 @@ export default function StudentLessons() {
       setLoading(true);
       setError("");
 
-      // -----------------------------------------------
       // GET LOGGED-IN USER
-      // -----------------------------------------------
 
       const storedUser =
         localStorage.getItem("user");
@@ -119,9 +117,7 @@ export default function StudentLessons() {
       const user =
         JSON.parse(storedUser);
 
-      // -----------------------------------------------
       // GET STUDENT PROFILE
-      // -----------------------------------------------
 
       const meResponse =
         await api.get("/me");
@@ -143,9 +139,7 @@ export default function StudentLessons() {
         return;
       }
 
-      // -----------------------------------------------
       // GET ONLY THIS STUDENT'S LESSONS
-      // -----------------------------------------------
 
       const data =
         await getStudentLessons(
@@ -181,6 +175,7 @@ export default function StudentLessons() {
 
   // ===================================================
   // PAGE
+  // HEADER PROVIDED BY APPLAYOUT
   // ===================================================
 
   return (
@@ -190,8 +185,6 @@ export default function StudentLessons() {
         backgroundColor: "#f4f6f9",
       }}
     >
-      <Header title="My Lessons" />
-
       <Box
         sx={{
           p: {
@@ -206,7 +199,7 @@ export default function StudentLessons() {
               variant="h5"
               fontWeight="bold"
             >
-               My Lessons
+              My Lessons
             </Typography>
 
             <Typography
@@ -217,25 +210,20 @@ export default function StudentLessons() {
               driving lessons.
             </Typography>
 
-            <Divider
-              sx={{ my: 3 }}
-            />
+            <Divider sx={{ my: 3 }} />
 
             {loading ? (
               <Box
                 sx={{
                   display: "flex",
-                  justifyContent:
-                    "center",
+                  justifyContent: "center",
                   p: 5,
                 }}
               >
                 <CircularProgress />
               </Box>
             ) : error ? (
-              <Typography
-                color="error"
-              >
+              <Typography color="error">
                 {error}
               </Typography>
             ) : lessons.length === 0 ? (
@@ -255,81 +243,55 @@ export default function StudentLessons() {
                   <TableHead>
                     <TableRow>
                       <TableCell>
-                        <strong>
-                          Date
-                        </strong>
+                        <strong>Date</strong>
                       </TableCell>
 
                       <TableCell>
-                        <strong>
-                          Time
-                        </strong>
+                        <strong>Time</strong>
                       </TableCell>
 
                       <TableCell>
-                        <strong>
-                          Instructor
-                        </strong>
+                        <strong>Instructor</strong>
                       </TableCell>
 
                       <TableCell>
-                        <strong>
-                          Vehicle
-                        </strong>
+                        <strong>Vehicle</strong>
                       </TableCell>
 
                       <TableCell>
-                        <strong>
-                          Status
-                        </strong>
+                        <strong>Status</strong>
                       </TableCell>
                     </TableRow>
                   </TableHead>
 
                   <TableBody>
-                    {lessons.map(
-                      (lesson) => (
-                        <TableRow
-                          key={
-                            lesson.id
-                          }
-                        >
-                          <TableCell>
-                            {formatDate(
-                              lesson.lesson_date
-                            )}
-                          </TableCell>
+                    {lessons.map((lesson) => (
+                      <TableRow key={lesson.id}>
+                        <TableCell>
+                          {formatDate(lesson.lesson_date)}
+                        </TableCell>
 
-                          <TableCell>
-                            {lesson.lesson_time ||
-                              "-"}
-                          </TableCell>
+                        <TableCell>
+                          {lesson.lesson_time || "-"}
+                        </TableCell>
 
-                          <TableCell>
-                            {lesson.instructor ||
-                              "-"}
-                          </TableCell>
+                        <TableCell>
+                          {lesson.instructor || "-"}
+                        </TableCell>
 
-                          <TableCell>
-                            {lesson.vehicle ||
-                              "-"}
-                          </TableCell>
+                        <TableCell>
+                          {lesson.vehicle || "-"}
+                        </TableCell>
 
-                          <TableCell>
-                            <Chip
-                              label={
-                                lesson.status ||
-                                "Booked"
-                              }
-                              color={getStatusColor(
-                                lesson.status
-                              )}
-                              size="small"
-                            />
-                          </TableCell>
-                        </TableRow>
-                      )
-                    )}
+                        <TableCell>
+                          <Chip
+                            label={lesson.status || "Booked"}
+                            color={getStatusColor(lesson.status)}
+                            size="small"
+                          />
+                        </TableCell>
+                      </TableRow>
+                    ))}
                   </TableBody>
                 </Table>
               </TableContainer>

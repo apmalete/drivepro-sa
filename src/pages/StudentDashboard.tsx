@@ -12,7 +12,6 @@ import {
   Button,
 } from "@mui/material";
 
-import Header from "../Components/Header";
 import api from "../services/api";
 import { getLessons, type Lesson } from "../services/lessonService";
 import StudentDeclaration from "../Components/StudentDeclaration";
@@ -417,6 +416,7 @@ export default function StudentDashboard() {
 
   // ===================================================
   // LOADING
+  // HEADER IS PROVIDED BY APPLAYOUT
   // ===================================================
 
   if (loading) {
@@ -425,76 +425,67 @@ export default function StudentDashboard() {
         sx={{
           minHeight: "100vh",
           background: "#f5f7fb",
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
         }}
       >
-        <Header title="Student Dashboard" />
-
-        <Box
-          sx={{
-            display: "flex",
-            justifyContent: "center",
-            alignItems: "center",
-            minHeight: "60vh",
-          }}
-        >
-          <CircularProgress />
-        </Box>
+        <CircularProgress />
       </Box>
     );
   }
 
   // ===================================================
   // ERROR
+  // HEADER IS PROVIDED BY APPLAYOUT
   // ===================================================
 
   if (error) {
     return (
       <Box
         sx={{
-          minHeight: "100vh",
+          minHeight: "60vh",
           background: "#f5f7fb",
+          p: 4,
         }}
       >
-        <Header title="Student Dashboard" />
+        <Card>
+          <CardContent>
+            <Typography color="error" variant="h6">
+              {error}
+            </Typography>
 
-        <Box sx={{ p: 4 }}>
-          <Card>
-            <CardContent>
-              <Typography color="error" variant="h6">
-                {error}
-              </Typography>
+            <Button
+              sx={{ mt: 2 }}
+              variant="contained"
+              onClick={loadStudentDashboard}
+            >
+              Try Again
+            </Button>
 
+            <Box sx={{ mt: 2 }}>
               <Button
-                sx={{ mt: 2 }}
-                variant="contained"
-                onClick={loadStudentDashboard}
+                variant="outlined"
+                onClick={handleBackToLogin}
+                sx={{
+                  minWidth: 240,
+                  fontWeight: 600,
+                  borderRadius: 2,
+                  textTransform: "none",
+                }}
               >
-                Try Again
+                Take me back to login page
               </Button>
-
-              <Box sx={{ mt: 2 }}>
-                <Button
-                  variant="outlined"
-                  onClick={handleBackToLogin}
-                  sx={{
-                    minWidth: 240,
-                    fontWeight: 600,
-                    borderRadius: 2,
-                    textTransform: "none",
-                  }}
-                >
-                  Take me back to login page
-                </Button>
-              </Box>
-            </CardContent>
-          </Card>
-        </Box>
+            </Box>
+          </CardContent>
+        </Card>
       </Box>
     );
   }
 
   // ===================================================
   // DASHBOARD
+  // HEADER IS PROVIDED BY APPLAYOUT
   // ===================================================
 
   return (
@@ -504,8 +495,6 @@ export default function StudentDashboard() {
         background: "#f5f7fb",
       }}
     >
-      <Header title="Student Dashboard" />
-
       <Box
         sx={{
           p: {
@@ -525,7 +514,7 @@ export default function StudentDashboard() {
             }}
           >
             Welcome Back{" "}
-            {student?.fullname || "Student"} 
+            {student?.fullname || "Student"}
           </Typography>
 
           <Typography
@@ -555,7 +544,7 @@ export default function StudentDashboard() {
             >
               <CardContent>
                 <Typography color="text.secondary">
-                   Upcoming Lessons
+                  Upcoming Lessons
                 </Typography>
 
                 <Typography
@@ -581,7 +570,7 @@ export default function StudentDashboard() {
             >
               <CardContent>
                 <Typography color="text.secondary">
-                  âœ… Completed Lessons
+                  ✅ Completed Lessons
                 </Typography>
 
                 <Typography
@@ -607,7 +596,7 @@ export default function StudentDashboard() {
             >
               <CardContent>
                 <Typography color="text.secondary">
-                  âŒ Cancelled Lessons
+                  ❌ Cancelled Lessons
                 </Typography>
 
                 <Typography
@@ -633,7 +622,7 @@ export default function StudentDashboard() {
             >
               <CardContent>
                 <Typography color="text.secondary">
-                   Outstanding Balance
+                  Outstanding Balance
                 </Typography>
 
                 <Typography
@@ -654,17 +643,19 @@ export default function StudentDashboard() {
         {/* PROFILE AND NEXT LESSON */}
 
         <Grid container spacing={3}>
-{/* STUDENT DECLARATION */}
 
-{student?.id && (
-  <Grid size={{ xs: 12 }}>
-    <StudentDeclaration
-      studentId={Number(student.id)}
-      studentName={student.fullname || "Student"}
-      idNumber={student.idNumber}
-    />
-  </Grid>
-)}
+          {/* STUDENT DECLARATION */}
+
+          {student?.id && (
+            <Grid size={{ xs: 12 }}>
+              <StudentDeclaration
+                studentId={Number(student.id)}
+                studentName={student.fullname || "Student"}
+                idNumber={student.idNumber}
+              />
+            </Grid>
+          )}
+
           {/* PROFILE */}
 
           <Grid size={{ xs: 12, md: 5 }}>
@@ -674,7 +665,7 @@ export default function StudentDashboard() {
                   variant="h6"
                   sx={{ fontWeight: 700, mb: 2 }}
                 >
-                   My Profile
+                  My Profile
                 </Typography>
 
                 <Divider sx={{ mb: 2 }} />
@@ -732,7 +723,7 @@ export default function StudentDashboard() {
                   variant="h6"
                   sx={{ fontWeight: 700, mb: 2 }}
                 >
-                   My Next Lesson
+                  My Next Lesson
                 </Typography>
 
                 <Divider sx={{ mb: 2 }} />
@@ -752,16 +743,16 @@ export default function StudentDashboard() {
                     <Typography
                       sx={{ mt: 1, fontSize: "18px" }}
                     >
-                       {nextLesson.lesson_time || "-"}
+                      {nextLesson.lesson_time || "-"}
                     </Typography>
 
                     <Typography sx={{ mt: 1 }}>
-                       Instructor:{" "}
+                      Instructor:{" "}
                       {nextLesson.instructor || "-"}
                     </Typography>
 
                     <Typography sx={{ mt: 1 }}>
-                       Vehicle: {nextLesson.vehicle || "-"}
+                      Vehicle: {nextLesson.vehicle || "-"}
                     </Typography>
 
                     <Box sx={{ mt: 2 }}>
@@ -789,7 +780,7 @@ export default function StudentDashboard() {
                   variant="h6"
                   sx={{ fontWeight: 700, mb: 2 }}
                 >
-                   My Payments
+                  My Payments
                 </Typography>
 
                 <Divider sx={{ mb: 2 }} />
@@ -826,7 +817,7 @@ export default function StudentDashboard() {
                   variant="h6"
                   sx={{ fontWeight: 700, mb: 2 }}
                 >
-                   My Test Bookings
+                  My Test Bookings
                 </Typography>
 
                 <Divider sx={{ mb: 2 }} />
@@ -851,15 +842,15 @@ export default function StudentDashboard() {
                       </Typography>
 
                       <Typography>
-                         {formatDate(test.booking_date)}
+                        {formatDate(test.booking_date)}
                       </Typography>
 
                       <Typography>
-                         {test.booking_time || "-"}
+                        {test.booking_time || "-"}
                       </Typography>
 
                       <Typography>
-                         {test.test_centre || "-"}
+                        {test.test_centre || "-"}
                       </Typography>
 
                       <Chip
@@ -883,7 +874,7 @@ export default function StudentDashboard() {
                   variant="h6"
                   sx={{ fontWeight: 700, mb: 1 }}
                 >
-                   My Driving Progress
+                  My Driving Progress
                 </Typography>
 
                 <Typography
@@ -993,7 +984,7 @@ export default function StudentDashboard() {
                   variant="h6"
                   sx={{ fontWeight: 700, mb: 2 }}
                 >
-                   My Recent Lessons
+                  My Recent Lessons
                 </Typography>
 
                 <Divider sx={{ mb: 2 }} />
@@ -1025,8 +1016,9 @@ export default function StudentDashboard() {
                           variant="body2"
                           color="text.secondary"
                         >
-                          {lesson.lesson_time} {" "}
-                          {lesson.instructor}  {lesson.vehicle}
+                          {lesson.lesson_time}{" "}
+                          {lesson.instructor}{" "}
+                          {lesson.vehicle}
                         </Typography>
                       </Box>
 
@@ -1068,9 +1060,9 @@ export default function StudentDashboard() {
               </Button>
             </Box>
           </Grid>
+
         </Grid>
       </Box>
     </Box>
   );
 }
-
