@@ -34,23 +34,52 @@ function LessonTable({
 }: LessonTableProps) {
   return (
     <Paper
-      elevation={2}
+      elevation={0}
       sx={{
         width: "100%",
         overflowX: "auto",
-        borderRadius: 3,
+        borderRadius: 2,
       }}
     >
-      <Table>
+      <Table
+        size="small"
+        sx={{
+          width: "100%",
+          tableLayout: "fixed",
+          "& th, & td": {
+            px: 1,
+            py: 1.5,
+            fontSize: "0.78rem",
+            whiteSpace: "nowrap",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+          },
+          "& th": {
+            fontWeight: 700,
+            color: "#334155",
+            backgroundColor: "#f8fafc",
+          },
+        }}
+      >
+        <colgroup>
+          <col style={{ width: "15%" }} />
+          <col style={{ width: "15%" }} />
+          <col style={{ width: "15%" }} />
+          <col style={{ width: "12%" }} />
+          <col style={{ width: "10%" }} />
+          <col style={{ width: "11%" }} />
+          <col style={{ width: "22%" }} />
+        </colgroup>
+
         <TableHead>
           <TableRow>
-            <TableCell><strong>Student</strong></TableCell>
-            <TableCell><strong>Instructor</strong></TableCell>
-            <TableCell><strong>Vehicle</strong></TableCell>
-            <TableCell><strong>Date</strong></TableCell>
-            <TableCell><strong>Time</strong></TableCell>
-            <TableCell><strong>Status</strong></TableCell>
-            <TableCell align="center"><strong>Actions</strong></TableCell>
+            <TableCell>Student</TableCell>
+            <TableCell>Instructor</TableCell>
+            <TableCell>Vehicle</TableCell>
+            <TableCell>Date</TableCell>
+            <TableCell>Time</TableCell>
+            <TableCell>Status</TableCell>
+            <TableCell align="center">Actions</TableCell>
           </TableRow>
         </TableHead>
 
@@ -66,18 +95,34 @@ function LessonTable({
           ) : (
             lessons.map((lesson) => (
               <TableRow key={lesson.id} hover>
-                <TableCell>{lesson.student}</TableCell>
-                <TableCell>{lesson.instructor}</TableCell>
-                <TableCell>{lesson.vehicle}</TableCell>
-                <TableCell>{lesson.lesson_date}</TableCell>
+                <TableCell title={lesson.student}>
+                  {lesson.student}
+                </TableCell>
+
+                <TableCell title={lesson.instructor}>
+                  {lesson.instructor}
+                </TableCell>
+
+                <TableCell title={lesson.vehicle}>
+                  {lesson.vehicle}
+                </TableCell>
+
+                <TableCell title={lesson.lesson_date}>
+                  {lesson.lesson_date}
+                </TableCell>
+
                 <TableCell>{lesson.lesson_time}</TableCell>
-                <TableCell>{lesson.status}</TableCell>
+
+                <TableCell title={lesson.status}>
+                  {lesson.status}
+                </TableCell>
 
                 <TableCell align="center">
                   <Stack
                     direction="row"
-                    spacing={1}
+                    spacing={0.5}
                     justifyContent="center"
+                    alignItems="center"
                   >
                     <Button
                       variant="contained"
@@ -88,6 +133,13 @@ function LessonTable({
                         if (lesson.id !== undefined) {
                           onEdit(lesson.id);
                         }
+                      }}
+                      sx={{
+                        minWidth: 0,
+                        px: 1,
+                        py: 0.5,
+                        fontSize: "0.7rem",
+                        textTransform: "none",
                       }}
                     >
                       Edit
@@ -102,6 +154,13 @@ function LessonTable({
                         if (lesson.id !== undefined) {
                           onDelete(lesson.id);
                         }
+                      }}
+                      sx={{
+                        minWidth: 0,
+                        px: 1,
+                        py: 0.5,
+                        fontSize: "0.7rem",
+                        textTransform: "none",
                       }}
                     >
                       Delete
