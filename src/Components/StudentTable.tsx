@@ -47,10 +47,6 @@ export default function StudentTable({
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("md"));
 
-  // ==========================================
-  // FILTER STUDENTS
-  // ==========================================
-
   const studentsForView = students.filter((student) => {
     if (view === "learners") {
       return (
@@ -85,10 +81,6 @@ export default function StudentTable({
     );
   });
 
-  // ==========================================
-  // STATUS COLOURS
-  // ==========================================
-
   const getStatusColor = (
     status: string
   ): "success" | "warning" | "error" | "default" => {
@@ -96,29 +88,18 @@ export default function StudentTable({
       case "Active":
       case "Complete":
         return "success";
-
       case "Inactive":
         return "error";
-
       default:
         return "default";
     }
   };
 
-  // ==========================================
-  // EMPTY MESSAGE
-  // ==========================================
-
   const getEmptyMessage = () => {
     if (view === "learners") return "No learners found.";
     if (view === "licences") return "No licence students found.";
-
     return "No students found.";
   };
-
-  // ==========================================
-  // COLUMN WIDTHS
-  // ==========================================
 
   const columnWidths =
     view === "all"
@@ -130,18 +111,13 @@ export default function StudentTable({
   const columnCount =
     view === "all" ? 10 : view === "learners" ? 7 : 6;
 
-  // ==========================================
-  // CELL STYLING
-  // ==========================================
-
   const cellStyle = {
-    px: isMobile ? 1 : 1.2,
+    px: isMobile ? 0.7 : 1,
     py: 1.5,
-    fontSize: { xs: 11, md: 12 },
+    fontSize: { xs: 10, md: 12 },
     color: "#25344A",
     whiteSpace: "normal" as const,
     overflowWrap: "anywhere" as const,
-    wordBreak: "break-word" as const,
     verticalAlign: "middle" as const,
   };
 
@@ -150,17 +126,32 @@ export default function StudentTable({
     backgroundColor: "#F5F7FB",
     color: "#52627A",
     fontWeight: 800,
-    fontSize: { xs: 10, md: 11 },
+    fontSize: { xs: 9, md: 11 },
+    lineHeight: 1.4,
+    textAlign: "left" as const,
+    overflowWrap: "normal" as const,
+    wordBreak: "normal" as const,
+    whiteSpace: "normal" as const,
+    verticalAlign: "middle" as const,
   };
 
-  // ==========================================
-  // PAGE
-  // ==========================================
+  const HeaderText = ({ first, second }: {
+    first: string;
+    second?: string;
+  }) => (
+    <Box component="span" sx={{ display: "inline-block" }}>
+      {first}
+      {second && (
+        <>
+          <br />
+          {second}
+        </>
+      )}
+    </Box>
+  );
 
   return (
     <>
-      {/* SEARCH */}
-
       <Box sx={{ mb: 2 }}>
         <TextField
           fullWidth
@@ -187,8 +178,6 @@ export default function StudentTable({
         />
       </Box>
 
-      {/* STUDENT TABLE */}
-
       <Paper
         elevation={0}
         sx={{
@@ -213,68 +202,61 @@ export default function StudentTable({
               minWidth: isMobile ? 750 : 0,
               tableLayout: "fixed",
               borderCollapse: "collapse",
-
               "& .MuiTableCell-root": {
                 borderBottom: "1px solid #E5EAF2",
               },
             }}
           >
-            {/* TABLE HEADER */}
+            <colgroup>
+              {columnWidths.map((width, index) => (
+                <col key={index} style={{ width }} />
+              ))}
+            </colgroup>
 
             <TableHead>
               <TableRow>
-                <TableCell sx={{ ...headerStyle, width: columnWidths[0] }}>
-                  Student No
+                <TableCell sx={headerStyle}>
+                  <HeaderText first="Student" second="No" />
                 </TableCell>
 
-                <TableCell sx={{ ...headerStyle, width: columnWidths[1] }}>
-                  Full Name
+                <TableCell sx={headerStyle}>
+                  <HeaderText first="Full" second="Name" />
                 </TableCell>
 
-                <TableCell sx={{ ...headerStyle, width: columnWidths[2] }}>
+                <TableCell sx={headerStyle}>
                   Phone
                 </TableCell>
 
                 {(view === "all" || view === "learners") && (
                   <>
-                    <TableCell sx={{ ...headerStyle, width: columnWidths[3] }}>
-                      Learner No
+                    <TableCell sx={headerStyle}>
+                      <HeaderText first="Learner" second="No" />
                     </TableCell>
 
-                    <TableCell sx={{ ...headerStyle, width: columnWidths[4] }}>
-                      Learner Code
+                    <TableCell sx={headerStyle}>
+                      <HeaderText first="Learner" second="Code" />
                     </TableCell>
 
-                    <TableCell sx={{ ...headerStyle, width: columnWidths[5] }}>
-                      Learner Status
+                    <TableCell sx={headerStyle}>
+                      <HeaderText first="Learner" second="Status" />
                     </TableCell>
                   </>
                 )}
 
                 {(view === "all" || view === "licences") && (
                   <>
-                    <TableCell
-                      sx={{
-                        ...headerStyle,
-                        width: columnWidths[view === "all" ? 6 : 3],
-                      }}
-                    >
-                      Licence Code
+                    <TableCell sx={headerStyle}>
+                      <HeaderText first="Licence" second="Code" />
                     </TableCell>
 
-                    <TableCell
-                      sx={{
-                        ...headerStyle,
-                        width: columnWidths[view === "all" ? 7 : 4],
-                      }}
-                    >
-                      Licence Status
+                    <TableCell sx={headerStyle}>
+                      <HeaderText first="Licence" second="Status" />
                     </TableCell>
                   </>
                 )}
 
                 {view === "all" && (
-                  <TableCell sx={{ ...headerStyle, width: columnWidths[8] }}>
+                  <TableCell sx={headerStyle}>
                     Status
                   </TableCell>
                 )}
@@ -283,15 +265,13 @@ export default function StudentTable({
                   align="center"
                   sx={{
                     ...headerStyle,
-                    width: columnWidths[columnCount - 1],
+                    textAlign: "center",
                   }}
                 >
                   Actions
                 </TableCell>
               </TableRow>
             </TableHead>
-
-            {/* TABLE BODY */}
 
             <TableBody>
               {filteredStudents.length === 0 ? (
@@ -388,7 +368,7 @@ export default function StudentTable({
                       align="center"
                       sx={{
                         ...cellStyle,
-                        px: 0.3,
+                        px: 0.2,
                       }}
                     >
                       <Box
@@ -396,8 +376,8 @@ export default function StudentTable({
                           display: "flex",
                           justifyContent: "center",
                           alignItems: "center",
+                          flexWrap: "nowrap",
                           gap: 0,
-                          flexWrap: "wrap",
                         }}
                       >
                         <IconButton
@@ -405,6 +385,7 @@ export default function StudentTable({
                           size="small"
                           onClick={() => onView(student)}
                           title="View Student"
+                          sx={{ p: 0.5 }}
                         >
                           <VisibilityIcon fontSize="small" />
                         </IconButton>
@@ -414,6 +395,7 @@ export default function StudentTable({
                           size="small"
                           onClick={() => onEdit(student)}
                           title="Edit Student"
+                          sx={{ p: 0.5 }}
                         >
                           <EditIcon fontSize="small" />
                         </IconButton>
@@ -423,6 +405,7 @@ export default function StudentTable({
                           size="small"
                           onClick={() => onDelete(student)}
                           title="Delete Student"
+                          sx={{ p: 0.5 }}
                         >
                           <DeleteIcon fontSize="small" />
                         </IconButton>
