@@ -38,10 +38,16 @@ function LessonTable({
   onEdit,
   onDelete,
 }: LessonTableProps) {
-  const isMobile = useMediaQuery("(max-width:600px)");
+  // Use cards on phones and smaller tablets.
+  const isCompact = useMediaQuery("(max-width:900px)");
 
   const renderActions = (lesson: Lesson) => (
-    <Stack direction="row" spacing={1}>
+    <Stack
+      direction="row"
+      spacing={0.5}
+      justifyContent="center"
+      sx={{ width: "100%" }}
+    >
       <Button
         variant="contained"
         size="small"
@@ -51,8 +57,10 @@ function LessonTable({
         }}
         sx={{
           textTransform: "none",
+          minWidth: 0,
+          px: 1,
+          fontSize: "0.75rem",
           flex: 1,
-          minHeight: 34,
         }}
       >
         Edit
@@ -68,8 +76,10 @@ function LessonTable({
         }}
         sx={{
           textTransform: "none",
+          minWidth: 0,
+          px: 1,
+          fontSize: "0.75rem",
           flex: 1,
-          minHeight: 34,
         }}
       >
         Delete
@@ -81,15 +91,22 @@ function LessonTable({
     return (
       <Paper
         elevation={0}
-        sx={{ p: 3, textAlign: "center", width: "100%" }}
+        sx={{
+          p: 3,
+          textAlign: "center",
+          width: "100%",
+        }}
       >
         <Typography>No lessons found.</Typography>
       </Paper>
     );
   }
 
-  // COMPACT MOBILE VIEW
-  if (isMobile) {
+  // ==========================================
+  // COMPACT MOBILE AND TABLET VIEW
+  // ==========================================
+
+  if (isCompact) {
     return (
       <Box sx={{ width: "100%", minWidth: 0 }}>
         <Stack spacing={1.25}>
@@ -101,6 +118,7 @@ function LessonTable({
                 border: "1px solid #e2e8f0",
                 borderRadius: 2,
                 width: "100%",
+                minWidth: 0,
               }}
             >
               <CardContent
@@ -109,7 +127,8 @@ function LessonTable({
                   "&:last-child": { pb: 1.5 },
                 }}
               >
-                {/* Student and status */}
+                {/* STUDENT AND STATUS */}
+
                 <Stack
                   direction="row"
                   justifyContent="space-between"
@@ -124,6 +143,7 @@ function LessonTable({
                     >
                       Student
                     </Typography>
+
                     <Typography
                       fontWeight={700}
                       fontSize="0.95rem"
@@ -141,25 +161,33 @@ function LessonTable({
                         ? "success"
                         : "primary"
                     }
-                    sx={{ maxWidth: "45%", height: 26 }}
+                    sx={{
+                      maxWidth: "45%",
+                      height: 26,
+                    }}
                   />
                 </Stack>
 
                 <Divider sx={{ mb: 1 }} />
 
-                {/* Lesson information */}
+                {/* LESSON DETAILS */}
+
                 <Box
                   sx={{
                     display: "grid",
-                    gridTemplateColumns: "1fr 1fr",
+                    gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)",
                     columnGap: 2,
                     rowGap: 1,
                   }}
                 >
                   <Box sx={{ minWidth: 0 }}>
-                    <Typography variant="caption" color="text.secondary">
+                    <Typography
+                      variant="caption"
+                      color="text.secondary"
+                    >
                       Instructor
                     </Typography>
+
                     <Typography
                       variant="body2"
                       fontWeight={600}
@@ -170,9 +198,13 @@ function LessonTable({
                   </Box>
 
                   <Box sx={{ minWidth: 0 }}>
-                    <Typography variant="caption" color="text.secondary">
+                    <Typography
+                      variant="caption"
+                      color="text.secondary"
+                    >
                       Vehicle
                     </Typography>
+
                     <Typography
                       variant="body2"
                       fontWeight={600}
@@ -183,19 +215,33 @@ function LessonTable({
                   </Box>
 
                   <Box sx={{ minWidth: 0 }}>
-                    <Typography variant="caption" color="text.secondary">
+                    <Typography
+                      variant="caption"
+                      color="text.secondary"
+                    >
                       Lesson Date
                     </Typography>
-                    <Typography variant="body2" fontWeight={600}>
+
+                    <Typography
+                      variant="body2"
+                      fontWeight={600}
+                    >
                       {lesson.lesson_date || "-"}
                     </Typography>
                   </Box>
 
                   <Box sx={{ minWidth: 0 }}>
-                    <Typography variant="caption" color="text.secondary">
+                    <Typography
+                      variant="caption"
+                      color="text.secondary"
+                    >
                       Lesson Time
                     </Typography>
-                    <Typography variant="body2" fontWeight={600}>
+
+                    <Typography
+                      variant="body2"
+                      fontWeight={600}
+                    >
                       {lesson.lesson_time || "-"}
                     </Typography>
                   </Box>
@@ -212,13 +258,17 @@ function LessonTable({
     );
   }
 
-  // DESKTOP AND TABLET VIEW
+  // ==========================================
+  // DESKTOP TABLE - NO HORIZONTAL SCROLL
+  // ==========================================
+
   return (
     <Paper
       elevation={0}
       sx={{
         width: "100%",
-        overflowX: "auto",
+        minWidth: 0,
+        overflow: "hidden",
         borderRadius: 2,
       }}
     >
@@ -226,20 +276,36 @@ function LessonTable({
         size="small"
         sx={{
           width: "100%",
-          minWidth: 850,
+          tableLayout: "fixed",
+          borderCollapse: "collapse",
+
           "& th, & td": {
-            px: 1.5,
-            py: 1.5,
-            fontSize: "0.8rem",
+            px: 0.75,
+            py: 1.25,
+            fontSize: "0.78rem",
+            verticalAlign: "middle",
+            overflowWrap: "anywhere",
+            wordBreak: "normal",
           },
+
           "& th": {
             fontWeight: 700,
             color: "#334155",
             backgroundColor: "#f8fafc",
-            whiteSpace: "nowrap",
+            whiteSpace: "normal",
           },
         }}
       >
+        <colgroup>
+          <col style={{ width: "17%" }} />
+          <col style={{ width: "16%" }} />
+          <col style={{ width: "14%" }} />
+          <col style={{ width: "13%" }} />
+          <col style={{ width: "9%" }} />
+          <col style={{ width: "12%" }} />
+          <col style={{ width: "19%" }} />
+        </colgroup>
+
         <TableHead>
           <TableRow>
             <TableCell>Student</TableCell>
@@ -255,12 +321,13 @@ function LessonTable({
         <TableBody>
           {lessons.map((lesson, index) => (
             <TableRow key={lesson.id ?? index} hover>
-              <TableCell>{lesson.student}</TableCell>
-              <TableCell>{lesson.instructor}</TableCell>
-              <TableCell>{lesson.vehicle}</TableCell>
-              <TableCell>{lesson.lesson_date}</TableCell>
-              <TableCell>{lesson.lesson_time}</TableCell>
-              <TableCell>{lesson.status}</TableCell>
+              <TableCell>{lesson.student || "-"}</TableCell>
+              <TableCell>{lesson.instructor || "-"}</TableCell>
+              <TableCell>{lesson.vehicle || "-"}</TableCell>
+              <TableCell>{lesson.lesson_date || "-"}</TableCell>
+              <TableCell>{lesson.lesson_time || "-"}</TableCell>
+              <TableCell>{lesson.status || "-"}</TableCell>
+
               <TableCell align="center">
                 {renderActions(lesson)}
               </TableCell>
