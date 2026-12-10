@@ -9,6 +9,12 @@ import {
   Button,
   Stack,
   Typography,
+  Box,
+  Card,
+  CardContent,
+  Divider,
+  Chip,
+  useMediaQuery,
 } from "@mui/material";
 
 type Lesson = {
@@ -32,6 +38,181 @@ function LessonTable({
   onEdit,
   onDelete,
 }: LessonTableProps) {
+  const isMobile = useMediaQuery("(max-width:600px)");
+
+  const renderActions = (lesson: Lesson) => (
+    <Stack direction="row" spacing={1}>
+      <Button
+        variant="contained"
+        size="small"
+        disabled={lesson.id === undefined}
+        onClick={() => {
+          if (lesson.id !== undefined) onEdit(lesson.id);
+        }}
+        sx={{
+          textTransform: "none",
+          flex: 1,
+          minHeight: 34,
+        }}
+      >
+        Edit
+      </Button>
+
+      <Button
+        variant="outlined"
+        color="error"
+        size="small"
+        disabled={lesson.id === undefined}
+        onClick={() => {
+          if (lesson.id !== undefined) onDelete(lesson.id);
+        }}
+        sx={{
+          textTransform: "none",
+          flex: 1,
+          minHeight: 34,
+        }}
+      >
+        Delete
+      </Button>
+    </Stack>
+  );
+
+  if (lessons.length === 0) {
+    return (
+      <Paper
+        elevation={0}
+        sx={{ p: 3, textAlign: "center", width: "100%" }}
+      >
+        <Typography>No lessons found.</Typography>
+      </Paper>
+    );
+  }
+
+  // COMPACT MOBILE VIEW
+  if (isMobile) {
+    return (
+      <Box sx={{ width: "100%", minWidth: 0 }}>
+        <Stack spacing={1.25}>
+          {lessons.map((lesson, index) => (
+            <Card
+              key={lesson.id ?? index}
+              elevation={0}
+              sx={{
+                border: "1px solid #e2e8f0",
+                borderRadius: 2,
+                width: "100%",
+              }}
+            >
+              <CardContent
+                sx={{
+                  p: 1.5,
+                  "&:last-child": { pb: 1.5 },
+                }}
+              >
+                {/* Student and status */}
+                <Stack
+                  direction="row"
+                  justifyContent="space-between"
+                  alignItems="center"
+                  spacing={1}
+                  mb={1}
+                >
+                  <Box sx={{ minWidth: 0, flex: 1 }}>
+                    <Typography
+                      variant="caption"
+                      color="text.secondary"
+                    >
+                      Student
+                    </Typography>
+                    <Typography
+                      fontWeight={700}
+                      fontSize="0.95rem"
+                      sx={{ overflowWrap: "anywhere" }}
+                    >
+                      {lesson.student || "-"}
+                    </Typography>
+                  </Box>
+
+                  <Chip
+                    label={lesson.status || "Not specified"}
+                    size="small"
+                    color={
+                      lesson.status?.toLowerCase() === "completed"
+                        ? "success"
+                        : "primary"
+                    }
+                    sx={{ maxWidth: "45%", height: 26 }}
+                  />
+                </Stack>
+
+                <Divider sx={{ mb: 1 }} />
+
+                {/* Lesson information */}
+                <Box
+                  sx={{
+                    display: "grid",
+                    gridTemplateColumns: "1fr 1fr",
+                    columnGap: 2,
+                    rowGap: 1,
+                  }}
+                >
+                  <Box sx={{ minWidth: 0 }}>
+                    <Typography variant="caption" color="text.secondary">
+                      Instructor
+                    </Typography>
+                    <Typography
+                      variant="body2"
+                      fontWeight={600}
+                      sx={{ overflowWrap: "anywhere" }}
+                    >
+                      {lesson.instructor || "-"}
+                    </Typography>
+                  </Box>
+
+                  <Box sx={{ minWidth: 0 }}>
+                    <Typography variant="caption" color="text.secondary">
+                      Vehicle
+                    </Typography>
+                    <Typography
+                      variant="body2"
+                      fontWeight={600}
+                      sx={{ overflowWrap: "anywhere" }}
+                    >
+                      {lesson.vehicle || "-"}
+                    </Typography>
+                  </Box>
+
+                  <Box sx={{ minWidth: 0 }}>
+                    <Typography variant="caption" color="text.secondary">
+                      Lesson Date
+                    </Typography>
+                    <Typography variant="body2" fontWeight={600}>
+                      {lesson.lesson_date || "-"}
+                    </Typography>
+                  </Box>
+
+                  <Box sx={{ minWidth: 0 }}>
+                    <Typography variant="caption" color="text.secondary">
+                      Lesson Time
+                    </Typography>
+                    <Typography variant="body2" fontWeight={600}>
+                      {lesson.lesson_time || "-"}
+                    </Typography>
+                  </Box>
+                </Box>
+
+                <Divider sx={{ my: 1 }} />
+
+                {renderActions(lesson)}
+              </CardContent>
+            </Card>
+          ))}
+        </Stack>
+      </Box>
+    );
+  }
+
+  // DESKTOP AND TABLET VIEW
   return (
     <Paper
       elevation={0}
@@ -45,32 +226,20 @@ function LessonTable({
         size="small"
         sx={{
           width: "100%",
-          tableLayout: "fixed",
+          minWidth: 850,
           "& th, & td": {
-            px: 1,
+            px: 1.5,
             py: 1.5,
-            fontSize: "0.78rem",
-            whiteSpace: "nowrap",
-            overflow: "hidden",
-            textOverflow: "ellipsis",
+            fontSize: "0.8rem",
           },
           "& th": {
             fontWeight: 700,
             color: "#334155",
             backgroundColor: "#f8fafc",
+            whiteSpace: "nowrap",
           },
         }}
       >
-        <colgroup>
-          <col style={{ width: "15%" }} />
-          <col style={{ width: "15%" }} />
-          <col style={{ width: "15%" }} />
-          <col style={{ width: "12%" }} />
-          <col style={{ width: "10%" }} />
-          <col style={{ width: "11%" }} />
-          <col style={{ width: "22%" }} />
-        </colgroup>
-
         <TableHead>
           <TableRow>
             <TableCell>Student</TableCell>
@@ -84,92 +253,19 @@ function LessonTable({
         </TableHead>
 
         <TableBody>
-          {lessons.length === 0 ? (
-            <TableRow>
-              <TableCell colSpan={7} align="center">
-                <Typography sx={{ py: 3 }}>
-                  No lessons found.
-                </Typography>
+          {lessons.map((lesson, index) => (
+            <TableRow key={lesson.id ?? index} hover>
+              <TableCell>{lesson.student}</TableCell>
+              <TableCell>{lesson.instructor}</TableCell>
+              <TableCell>{lesson.vehicle}</TableCell>
+              <TableCell>{lesson.lesson_date}</TableCell>
+              <TableCell>{lesson.lesson_time}</TableCell>
+              <TableCell>{lesson.status}</TableCell>
+              <TableCell align="center">
+                {renderActions(lesson)}
               </TableCell>
             </TableRow>
-          ) : (
-            lessons.map((lesson) => (
-              <TableRow key={lesson.id} hover>
-                <TableCell title={lesson.student}>
-                  {lesson.student}
-                </TableCell>
-
-                <TableCell title={lesson.instructor}>
-                  {lesson.instructor}
-                </TableCell>
-
-                <TableCell title={lesson.vehicle}>
-                  {lesson.vehicle}
-                </TableCell>
-
-                <TableCell title={lesson.lesson_date}>
-                  {lesson.lesson_date}
-                </TableCell>
-
-                <TableCell>{lesson.lesson_time}</TableCell>
-
-                <TableCell title={lesson.status}>
-                  {lesson.status}
-                </TableCell>
-
-                <TableCell align="center">
-                  <Stack
-                    direction="row"
-                    spacing={0.5}
-                    justifyContent="center"
-                    alignItems="center"
-                  >
-                    <Button
-                      variant="contained"
-                      size="small"
-                      color="primary"
-                      disabled={lesson.id === undefined}
-                      onClick={() => {
-                        if (lesson.id !== undefined) {
-                          onEdit(lesson.id);
-                        }
-                      }}
-                      sx={{
-                        minWidth: 0,
-                        px: 1,
-                        py: 0.5,
-                        fontSize: "0.7rem",
-                        textTransform: "none",
-                      }}
-                    >
-                      Edit
-                    </Button>
-
-                    <Button
-                      variant="outlined"
-                      size="small"
-                      color="error"
-                      disabled={lesson.id === undefined}
-                      onClick={() => {
-                        if (lesson.id !== undefined) {
-                          onDelete(lesson.id);
-                        }
-                      }}
-                      sx={{
-                        minWidth: 0,
-                        px: 1,
-                        py: 0.5,
-                        fontSize: "0.7rem",
-                        textTransform: "none",
-                      }}
-                    >
-                      Delete
-                    </Button>
-                  </Stack>
-                </TableCell>
-              </TableRow>
-            ))
-          )}
+          ))}
         </TableBody>
       </Table>
     </Paper>
