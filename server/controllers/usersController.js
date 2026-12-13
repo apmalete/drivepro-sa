@@ -114,12 +114,24 @@ export const loginUser = (req, res) => {
         });
       }
 
+      // ===============================================
+      // CHECK WHETHER USER EXISTS
+      // ===============================================
+
       if (!user) {
+        console.log("LOGIN CHECK: USER NOT FOUND");
+
         return res.status(401).json({
           success: false,
           message: "Invalid username or password.",
         });
       }
+
+      console.log("LOGIN CHECK: USER FOUND");
+      console.log(
+        "LOGIN CHECK: PASSWORD HASHED:",
+        isBcryptHash(user.password)
+      );
 
       // ===============================================
       // VERIFY PASSWORD
@@ -147,11 +159,15 @@ export const loginUser = (req, res) => {
       }
 
       if (!passwordMatches) {
+        console.log("LOGIN CHECK: PASSWORD DOES NOT MATCH");
+
         return res.status(401).json({
           success: false,
           message: "Invalid username or password.",
         });
       }
+
+      console.log("LOGIN CHECK: PASSWORD MATCHES");
 
       // ===============================================
       // UPGRADE LEGACY PLAIN-TEXT PASSWORD
@@ -187,8 +203,10 @@ export const loginUser = (req, res) => {
       // ===============================================
 
       if (
-        String(user.status).trim().toLowerCase() !== "active"
+        String(user.status || "").trim().toLowerCase() !== "active"
       ) {
+        console.log("LOGIN CHECK: USER ACCOUNT INACTIVE");
+
         return res.status(403).json({
           success: false,
           message: "This user account is inactive.",
@@ -244,6 +262,8 @@ export const loginUser = (req, res) => {
       // ===============================================
 
       if (!Number.isInteger(schoolId) || schoolId <= 0) {
+        console.log("LOGIN CHECK: INVALID SCHOOL ID");
+
         return res.status(403).json({
           success: false,
           message: "This user is not assigned to a valid school.",
@@ -272,6 +292,8 @@ export const loginUser = (req, res) => {
           }
 
           if (!school) {
+            console.log("LOGIN CHECK: SCHOOL NOT FOUND");
+
             return res.status(403).json({
               success: false,
               message:
@@ -280,8 +302,10 @@ export const loginUser = (req, res) => {
           }
 
           if (
-            String(school.status).trim().toLowerCase() !== "active"
+            String(school.status || "").trim().toLowerCase() !== "active"
           ) {
+            console.log("LOGIN CHECK: SCHOOL INACTIVE");
+
             return res.status(403).json({
               success: false,
               message:
